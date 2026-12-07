@@ -282,6 +282,21 @@ em{font-family:News;font-style:italic;font-weight:400;letter-spacing:-.01em;colo
 #rc .rr:last-child{border-bottom:1px solid var(--faint)}
 #rc .rr b{font:500 28px Sch;color:var(--ink);letter-spacing:-.02em}
 #rc .rr span{font:400 22px/1.4 Sch;color:var(--mute)}
+
+/* ---------- harness beraksi: one task across the map ---------- */
+#act [data-a]{opacity:0;transition:opacity .8s var(--ease)}
+#act .ap{fill:none;stroke:var(--ai);stroke-width:3.5;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.3s var(--ease),opacity .8s}
+#act .ap.v{stroke-dashoffset:0}#act .ap.mu{stroke:var(--dim);stroke-width:2.5}
+#act .tc{fill:#fff;stroke:var(--ai);stroke-width:2.5}
+#act .tt{font:500 17px Plex;fill:var(--ink);letter-spacing:.1em;text-anchor:middle}
+#act .tk{font:500 14px Plex;fill:var(--mute);letter-spacing:.26em}
+#act .aq{font:italic 400 28px News;fill:var(--ai)}
+#act .am{font:italic 400 24px News;fill:var(--mute)}
+#act .ok{font:500 17px Plex;fill:var(--ai);letter-spacing:.1em;text-anchor:middle}
+#act .sl{font:500 22px Sch;fill:var(--ink);text-anchor:middle}
+#act .ss{font:400 14px Plex;fill:var(--mute);letter-spacing:.08em;text-anchor:middle}
+#mapl.act .dv{opacity:0!important}
+#mapl.a5 .g-proof{opacity:0!important}
 </style></head><body>
 <div id="st">
   <div class="tex"></div>
@@ -675,10 +690,62 @@ function routeSet(k){const id=k.rt;$('rt').classList.toggle('ov',id=='ov');const
   document.querySelectorAll('#rt .rbl').forEach(l=>l.classList.toggle('on',l.dataset.r==id||(id=='rb')));
   const rc=$('rc');if(id&&(RP[id]||id=='rb'||id=='rz')){rc.innerHTML=rcHTML(id);rc.classList.remove('on');void rc.offsetWidth;rc.classList.add('on')}else rc.classList.remove('on')}
 
+
+// ---------- harness beraksi: one task travels the map (beats a1–a5) ----------
+function actSVG(){
+ const AH='marker-end="url(#aah)"';
+ const P=(d,a,c='')=>`<path class="ap ${c}" pathLength="1" data-a="${a}" d="${d}" ${AH}/>`;
+ const dot=(d,dur,a,c='#2C4592',r=7)=>`<circle data-a="${a}" r="${r}" fill="${c}"><animateMotion dur="${dur}s" repeatCount="indefinite" path="${d}"/></circle>`;
+ let s=`<svg id="act" width="1920" height="1080" style="position:absolute;left:0;top:0;overflow:visible"><defs><marker id="aah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2C4592"/></marker></defs>`;
+ // the task card
+ s+=`<g data-a="1-5"><text class="tk" x="1562" y="276">TUGAS</text><rect class="tc" x="1560" y="292" width="270" height="56" rx="28"/></g>`;
+ s+=`<text class="tt" data-a="1-4" x="1695" y="326">REKAP KAS.XLSX</text><text class="tt" data-a="5" x="1695" y="326">REKAP 3 DUSUN</text>`;
+ s+=P('M1610 350 C1590 420 1565 470 1532 520','1-5');
+ s+=dot('M1610 350 C1590 420 1565 470 1532 520','2.4','1');
+ // a1 · rules & memory feed the harness
+ s+=P('M1742 580 H1556','1')+P('M1225 731 C1300 700 1370 650 1418 616','1');
+ s+=dot('M1742 580 H1556','2','1')+dot('M1225 731 C1300 700 1370 650 1418 616','2.4','1');
+ // a2–a4 · harness ↔ model
+ s+=P('M1412 566 C1200 530 800 530 594 566','2-4')+P('M594 594 C800 630 1200 630 1412 594','2-4');
+ s+=dot('M1412 566 C1200 530 800 530 594 566 L594 594 C800 630 1200 630 1412 594','4','2-4');
+ s+=`<text class="am" data-a="2-4" x="1000" y="522" text-anchor="middle">tugas + aturan + catatan</text><text class="aq" data-a="2-4" x="1000" y="672" text-anchor="middle">“buka kas.xlsx”</text>`;
+ // a3–a4 · tools
+ s+=P('M1419 546 C1370 480 1310 446 1232 436','3-4')+P('M1222 448 C1290 490 1350 530 1412 560','3-4');
+ s+=dot('M1419 546 C1370 480 1310 446 1232 436 L1222 448 C1290 490 1350 530 1412 560','3','3-4');
+ s+=`<text class="am" data-a="3-4" x="1180" y="482" text-anchor="end">dibuka beneran</text>`;
+ // a4 · loop
+ s+=P('M1444 520 C1420 400 1320 260 1228 200','4');
+ s+=`<circle data-a="4" cx="1210" cy="190" r="34" fill="none" stroke="#2C4592" stroke-width="2.5" stroke-dasharray="5 7"/>`;
+ s+=dot('M1210 156 A34 34 0 1 1 1209.9 156','2.2','4');
+ s+=`<text class="am" data-a="4" x="1264" y="150">belum beres? ulangi</text>`;
+ s+=`<text class="ok" data-a="4" x="1695" y="384">✓ REKAP JADI</text>`;
+ // a5 · orchestration
+ const SA=[[1260,930,'Dusun 1','M1452 642 C1400 760 1300 820 1270 884'],[1480,965,'Dusun 2','M1480 652 V916'],[1700,930,'Dusun 3','M1508 642 C1560 760 1660 820 1690 884']];
+ SA.forEach(([x,y,t,d],i)=>{
+   s+=P(d,'5');
+   s+=`<g data-a="5"><circle cx="${x}" cy="${y}" r="44" fill="none" stroke="#98A3BB" stroke-width="2" stroke-dasharray="4 6"/><circle cx="${x}" cy="${y}" r="30" fill="#2C4592"/>
+     <text class="sl" x="${x}" y="${y+86}">${t}</text><text class="ss" x="${x}" y="${y+110}">SUB-AGEN · MEJA SENDIRI</text></g>`;
+   s+=dot(d,'2.6','5','#2C4592',6);
+   s+=`<circle data-a="5" r="6" fill="#98A3BB"><animateMotion dur="2.6s" begin="1.3s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear" path="${d}"/></circle>`;
+   s+=dot(`M${x+40} ${y} A40 40 0 1 1 ${x+40} ${y-.1}`,'1.8','5','#112D69',5);
+ });
+ s+=`<text class="am" data-a="5" x="1330" y="740" text-anchor="end">bagi tugas, setor ringkasan</text>`;
+ return s+'</svg>'}
+function actSet(a){const el=$('act');if(!el)return;
+ const inR=(r,v)=>{const [x,y]=r.split('-').map(Number);return v>=x&&v<=(y||x)};
+ el.querySelectorAll('[data-a]').forEach(n=>{const vis=!!a&&inR(n.dataset.a,a);n.style.opacity=vis?1:0;if(n.classList.contains('ap'))n.classList.toggle('v',vis)})}
+Object.assign(VIEW,{act:[1160,580,.75,600],act5:[1160,640,.75,600]});
+Object.assign(CARD,{
+ act1:['Tugas masuk ke harness',[['v','','Kamu minta “rekap kas.xlsx”. Sebelum model membaca apa pun, harness menyiapkan mejanya dulu: aturan yang berlaku dari Rules, dan catatan yang nyambung dari Memory.']]],
+ act2:['Model cuma bisa menulis',[['v','','Semua itu dikirim ke model. Model membaca, lalu membalas dengan teks: “buka kas.xlsx”. Dia sendiri nggak bisa membuka file. Tanpa harness, ceritanya berhenti di sini.']]],
+ act3:['Harness yang bergerak',[['v','','Harness membaca balasan itu, lalu benar-benar membuka filenya lewat Tools. Isinya dikirim balik ke model, jadi model kerja pakai data asli, bukan tebakan.']]],
+ act4:['Putar sampai beres',[['v','','Hasilnya dicek ke tujuan awal. Kalau belum sesuai, putaran diulang: model menulis lagi, harness bertindak lagi. Berhentinya saat rekapnya jadi, bukan saat model selesai menulis.']]],
+ act5:['Tugas besar, dibagi-bagi',[['v','','Tiga dusun, tiga file. Harness memanggil tiga sub-agen. Masing-masing punya meja sendiri, mengerjakan satu file, lalu setor ringkasannya saja. Mirip kepala desa yang minta laporan ke tiga kadus.']]]});
+
 // ---------- beats ----------
-const BEATS=[{k:'open'},...[0,1,2,3].map(i=>({k:'A',i})),{k:'Z',z:'hands'},...[4,5,6,7].map(i=>({k:'A',i})),{k:'Z',z:'lean'},{k:'O'},{k:'M',v:'ov',lit:'',mk:'Peta'},{k:'M',v:'model',lit:'fx f-model',mk:'<span>01</span>Model'},{k:'M',v:'intel',lit:'fx fn',on:['M','intel','intent','creat','reason'],c:'intel',mk:'<span>01</span>Model · Intelligence'},{k:'M',v:'intent',lit:'fx fn',on:['intent'],c:'intent',mk:'<span>01</span>Model · Intent'},{k:'M',v:'reason',lit:'fx fn',on:['reason'],c:'reason',mk:'<span>01</span>Model · Reasoning'},{k:'M',v:'creat',lit:'fx fn',on:['creat'],c:'creat',mk:'<span>01</span>Model · Creativity'},{k:'M',v:'mm',lit:'fx fn',on:['M','mm'],c:'mm',mk:'<span>01</span>Model · Multimodal'},{k:'M',v:'cut',lit:'fx fn',on:['M','cut'],c:'cut',mk:'<span>01</span>Model · Knowledge cutoff'},{k:'M',v:'ctx',lit:'fx fn',on:['M','ctx'],c:'ctx',mk:'<span>01</span>Model · Context window'},{k:'M',v:'price',lit:'fx fn',on:['M','price'],c:'price',mk:'<span>01</span>Model · Price'},{k:'M',v:'models',lit:'fx f-models',mk:'<span>01</span>Model · skor &amp; harga'},{k:'M',v:'harness',lit:'fx f-harness',mk:'<span>02</span>Harness'},{k:'M',v:'loop',lit:'fx fn',on:['H','loop'],c:'loop',mk:'<span>02</span>Harness · Loop'},{k:'M',v:'tools',lit:'fx fn',on:['H','tools'],c:'tools',mk:'<span>02</span>Harness · Tools'},{k:'M',v:'mem',lit:'fx fn',on:['H','mem'],c:'mem',mk:'<span>02</span>Harness · Memory'},{k:'M',v:'rules',lit:'fx fn',on:['H','rules'],c:'rules',mk:'<span>02</span>Harness · Rules'},{k:'M',v:'bridge',lit:'fx f-bridge',mk:'<span>03</span>Batas model, dijawab harness'},{k:'M',v:'proofc',lit:'fx f-proof',c:'proof',mk:'<span>04</span>Model sama, harness beda'},{k:'M',v:'all',lit:'all',mk:'Peta lengkap'},{k:'M',v:'ex',lit:'fx fn',on:['H','ex','cc','cx','ag','gb','oc'],c:'ex',mk:'<span>05</span>Contoh harness'},{k:'M',v:'ex',lit:'fx fn',on:['ex','cc','cx','ag','gb','oc','t3'],c:'t3',mk:'<span>05</span>Contoh harness · T3 Code'},{k:'M',v:'oc',lit:'fx fn',on:['ex','oc'],c:'oc',mk:'<span>05</span>OpenCode'},{k:'M',v:'rov',lit:'fx fn f-route',on:['oc'],rt:'ov'},{k:'M',v:'r1',lit:'fx fn f-route',on:['oc'],rt:'r1'},{k:'M',v:'r2',lit:'fx fn f-route',on:['oc'],rt:'r2'},{k:'M',v:'r3',lit:'fx fn f-route',on:['oc'],rt:'r3'},{k:'M',v:'r4',lit:'fx fn f-route',on:['oc'],rt:'r4'},{k:'M',v:'rb',lit:'fx fn f-route',on:['oc'],rt:'rb'},{k:'M',v:'rf',lit:'fx fn f-route',on:['oc'],rt:'rf'},{k:'M',v:'rs',lit:'fx fn f-route',on:['oc'],rt:'rs'},{k:'M',v:'rk',lit:'fx fn f-route',on:['oc'],rt:'rk'},{k:'M',v:'r6',lit:'fx fn f-route',on:['oc'],rt:'r6'},{k:'M',v:'r7',lit:'fx fn f-route',on:['oc'],rt:'r7'},{k:'M',v:'r8',lit:'fx fn f-route',on:['oc'],rt:'r8'},{k:'M',v:'r9',lit:'fx fn f-route',on:['oc'],rt:'r9'},{k:'M',v:'rz',lit:'fx fn f-route',on:['oc'],rt:'rz'}];
-const NM=['Empat tahun','ChatGPT','GPT-4 · ujian advokat','o1 · berpikir dulu','Computer use','Memberi tujuan','Claude Code','Olimpiade','40 jam','Riemann','17 juta baris','Apa yang berubah?','Peta','Model','Intelligence','Intent','Reasoning','Creativity','Multimodal','Knowledge cutoff','Context window','Price','Skor & harga','Harness','Loop','Tools','Memory','Rules','Batas & jawaban','Model sama, harness beda','Peta lengkap','Contoh harness','T3 Code','OpenCode','Jalur pasang','Unduh','Pasang & buka','Pilih folder','Sesi baru','Pilih model','Gratis','Langganan','API key','Pesan pertama','Plan atau Build','/undo','/init','Harness kamu'];
-const CH=[0,1,1,1,2,2,3,3,3,4,4,5,6,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,9,9,6,10,10,10,11,11,11,11,11,11,11,11,11,11,11,11,11,11], CHT=['Buka','Menjawab','Mengerjakan','Mencapai tujuan','Menemukan','Konvergen','Peta','Model','Harness','Bukti','Contoh','Pasang OpenCode'];
+const BEATS=[{k:'open'},...[0,1,2,3].map(i=>({k:'A',i})),{k:'Z',z:'hands'},...[4,5,6,7].map(i=>({k:'A',i})),{k:'Z',z:'lean'},{k:'O'},{k:'M',v:'ov',lit:'',mk:'Peta'},{k:'M',v:'model',lit:'fx f-model',mk:'<span>01</span>Model'},{k:'M',v:'intel',lit:'fx fn',on:['M','intel','intent','creat','reason'],c:'intel',mk:'<span>01</span>Model · Intelligence'},{k:'M',v:'intent',lit:'fx fn',on:['intent'],c:'intent',mk:'<span>01</span>Model · Intent'},{k:'M',v:'reason',lit:'fx fn',on:['reason'],c:'reason',mk:'<span>01</span>Model · Reasoning'},{k:'M',v:'creat',lit:'fx fn',on:['creat'],c:'creat',mk:'<span>01</span>Model · Creativity'},{k:'M',v:'mm',lit:'fx fn',on:['M','mm'],c:'mm',mk:'<span>01</span>Model · Multimodal'},{k:'M',v:'cut',lit:'fx fn',on:['M','cut'],c:'cut',mk:'<span>01</span>Model · Knowledge cutoff'},{k:'M',v:'ctx',lit:'fx fn',on:['M','ctx'],c:'ctx',mk:'<span>01</span>Model · Context window'},{k:'M',v:'price',lit:'fx fn',on:['M','price'],c:'price',mk:'<span>01</span>Model · Price'},{k:'M',v:'models',lit:'fx f-models',mk:'<span>01</span>Model · skor &amp; harga'},{k:'M',v:'harness',lit:'fx f-harness',mk:'<span>02</span>Harness'},{k:'M',v:'loop',lit:'fx fn',on:['H','loop'],c:'loop',mk:'<span>02</span>Harness · Loop'},{k:'M',v:'tools',lit:'fx fn',on:['H','tools'],c:'tools',mk:'<span>02</span>Harness · Tools'},{k:'M',v:'mem',lit:'fx fn',on:['H','mem'],c:'mem',mk:'<span>02</span>Harness · Memory'},{k:'M',v:'rules',lit:'fx fn',on:['H','rules'],c:'rules',mk:'<span>02</span>Harness · Rules'},{k:'M',v:'bridge',lit:'fx f-bridge',mk:'<span>03</span>Batas model, dijawab harness'},{k:'M',v:'proofc',lit:'fx f-proof',c:'proof',mk:'<span>04</span>Model sama, harness beda'},{k:'M',v:'all',lit:'all',mk:'Peta lengkap'},{k:'M',v:'act',lit:'fx fn act a1',on:['H','rules','mem'],c:'act1',a:1,mk:'Harness beraksi'},{k:'M',v:'act',lit:'fx fn act a2',on:['M','H','rules','mem'],c:'act2',a:2,mk:'Harness beraksi'},{k:'M',v:'act',lit:'fx fn act a3',on:['M','H','tools'],c:'act3',a:3,mk:'Harness beraksi'},{k:'M',v:'act',lit:'fx fn act a4',on:['M','H','tools','loop'],c:'act4',a:4,mk:'Harness beraksi'},{k:'M',v:'act5',lit:'fx fn act a5',on:['H'],c:'act5',a:5,mk:'Harness beraksi'},{k:'M',v:'ex',lit:'fx fn',on:['H','ex','cc','cx','ag','gb','oc'],c:'ex',mk:'<span>05</span>Contoh harness'},{k:'M',v:'ex',lit:'fx fn',on:['ex','cc','cx','ag','gb','oc','t3'],c:'t3',mk:'<span>05</span>Contoh harness · T3 Code'},{k:'M',v:'oc',lit:'fx fn',on:['ex','oc'],c:'oc',mk:'<span>05</span>OpenCode'},{k:'M',v:'rov',lit:'fx fn f-route',on:['oc'],rt:'ov'},{k:'M',v:'r1',lit:'fx fn f-route',on:['oc'],rt:'r1'},{k:'M',v:'r2',lit:'fx fn f-route',on:['oc'],rt:'r2'},{k:'M',v:'r3',lit:'fx fn f-route',on:['oc'],rt:'r3'},{k:'M',v:'r4',lit:'fx fn f-route',on:['oc'],rt:'r4'},{k:'M',v:'rb',lit:'fx fn f-route',on:['oc'],rt:'rb'},{k:'M',v:'rf',lit:'fx fn f-route',on:['oc'],rt:'rf'},{k:'M',v:'rs',lit:'fx fn f-route',on:['oc'],rt:'rs'},{k:'M',v:'rk',lit:'fx fn f-route',on:['oc'],rt:'rk'},{k:'M',v:'r6',lit:'fx fn f-route',on:['oc'],rt:'r6'},{k:'M',v:'r7',lit:'fx fn f-route',on:['oc'],rt:'r7'},{k:'M',v:'r8',lit:'fx fn f-route',on:['oc'],rt:'r8'},{k:'M',v:'r9',lit:'fx fn f-route',on:['oc'],rt:'r9'},{k:'M',v:'rz',lit:'fx fn f-route',on:['oc'],rt:'rz'}];
+const NM=['Empat tahun','ChatGPT','GPT-4 · ujian advokat','o1 · berpikir dulu','Computer use','Memberi tujuan','Claude Code','Olimpiade','40 jam','Riemann','17 juta baris','Apa yang berubah?','Peta','Model','Intelligence','Intent','Reasoning','Creativity','Multimodal','Knowledge cutoff','Context window','Price','Skor & harga','Harness','Loop','Tools','Memory','Rules','Batas & jawaban','Model sama, harness beda','Peta lengkap','Beraksi · Rules & Memory','Beraksi · Model menulis','Beraksi · Tools','Beraksi · Loop','Beraksi · Orkestrasi','Contoh harness','T3 Code','OpenCode','Jalur pasang','Unduh','Pasang & buka','Pilih folder','Sesi baru','Pilih model','Gratis','Langganan','API key','Pesan pertama','Plan atau Build','/undo','/init','Harness kamu'];
+const CH=[0,1,1,1,2,2,3,3,3,4,4,5,6,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,9,9,6,12,12,12,12,12,10,10,10,11,11,11,11,11,11,11,11,11,11,11,11,11,11], CHT=['Buka','Menjawab','Mengerjakan','Mencapai tujuan','Menemukan','Konvergen','Peta','Model','Harness','Bukti','Contoh','Pasang OpenCode','Beraksi'];
 const st=document.getElementById('st'),$=id=>document.getElementById(id);
 const still=location.search.includes('still');if(still)st.classList.add('still');
 let cur=-1;
@@ -697,7 +764,7 @@ function setBeat(b){
   $('hero').classList.toggle('on',b==0);
   ov.classList.toggle('on',inO);ovn.forEach(d=>d.classList.toggle('on',inO));$('ask').classList.toggle('on',inO);
   const ml=$('mapl');ml.className=inM?'on '+k.lit:'';if(inM){$('cam').style.transform=camT(VIEW[k.v]);$('mk').innerHTML=k.mk;document.querySelectorAll('#cam .pick').forEach(n=>n.classList.remove('pick'));document.querySelectorAll('#cam [data-id]').forEach(e=>e.classList.toggle('lit',!!k.on&&k.on.includes(e.dataset.id)))}const cd=$('card');if(inM&&k.c){cd.innerHTML=cardHTML(CARD[k.c]);cd.classList.remove('on');void cd.offsetWidth;cd.classList.add('on')}else cd.classList.remove('on');
-  routeSet(inM?k:{});
+  routeSet(inM?k:{});actSet(inM&&k.a?k.a:0);
   const z=$('z');z.className='zoom '+(k.zc||'');
   if(inZ&&k.z){z.innerHTML=Z[k.z];z.classList.remove('on');void z.offsetWidth;requestAnimationFrame(()=>z.classList.add('on'))}else z.classList.remove('on');
   $('pg').style.width=(b/(BEATS.length-1)*100)+'%';
@@ -706,7 +773,7 @@ function count(d){const n=d.querySelector('.num');if(!n)return;const to=+n.datas
   if(still){n.innerHTML=fmt(to,dec)+u;return}
   n.innerHTML=fmt(0,dec)+u;const t0=performance.now()+2800;
   const f=now=>{const p=Math.min(1,Math.max(0,(now-t0)/1300)),e=1-Math.pow(1-p,3);n.innerHTML=fmt(to*e,dec)+u;if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
-document.getElementById('cam').innerHTML=mapSVG()+routeSVG();document.getElementById('cam').addEventListener('click',e=>{const n=e.target.closest('.kn');if(!n)return;e.stopPropagation();n.classList.toggle('pick')});
+document.getElementById('cam').innerHTML=mapSVG()+actSVG()+routeSVG();document.getElementById('cam').addEventListener('click',e=>{const n=e.target.closest('.kn');if(!n)return;e.stopPropagation();n.classList.toggle('pick')});
 function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform=`translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`}
 addEventListener('resize',fit);fit();
 
