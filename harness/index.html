@@ -1,0 +1,734 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Apa itu harness? · DF Labs</title>
+<style>
+@font-face{font-family:Sch;src:url(fonts/Schibsted.ttf);font-weight:400 900}
+@font-face{font-family:News;src:url(fonts/Newsreader-Italic.ttf);font-style:italic;font-weight:200 800}
+@font-face{font-family:Plex;src:url(fonts/PlexMono.ttf);font-weight:400}
+@font-face{font-family:Plex;src:url(fonts/PlexMono-Medium.ttf);font-weight:500}
+:root{--bg:#F2F2F2;--ink:#112D69;--ai:#2C4592;--s1:#3E5484;--mute:#556892;--dim:#98A3BB;--faint:#D0D4DD;
+  --ease:cubic-bezier(.65,0,.3,1);--move:1.6s;--H:560px}
+html,body{margin:0;height:100%;background:#EFF1F4;overflow:hidden}
+.tex{position:absolute;inset:0;z-index:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .07 0 0 0 0 .18 0 0 0 0 .41 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E"),radial-gradient(rgba(44,69,146,.20) 1.3px,transparent 1.6px),radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%),linear-gradient(160deg,#F5F5F3 0%,#EEF0F4 100%);background-size:240px 240px,32px 32px,100% 100%,100% 100%;background-position:0 0,16px 16px,0 0,0 0}
+#st{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:var(--bg);overflow:hidden;font-family:Sch,sans-serif;color:var(--ink)}
+em{font-family:News;font-style:italic;font-weight:400;letter-spacing:-.01em;color:var(--ai)}
+.fade{transition:opacity 1s var(--ease)}
+.off{opacity:0!important;pointer-events:none}
+.hdr{position:absolute;left:64px;right:64px;top:46px;display:flex;justify-content:space-between;z-index:9;font:400 14px Plex,monospace;letter-spacing:.16em;color:var(--mute);text-transform:uppercase}
+.hdr b{color:var(--ai);font-weight:500}
+.ylab{position:absolute;right:64px;z-index:9;font:400 13px Plex,monospace;color:var(--dim);transform:translateY(-130%)}
+.horizon{position:absolute;left:0;right:0;top:var(--H);height:1px;background:var(--dim);z-index:2}
+.world{position:absolute;left:0;top:0;width:9000px;height:1080px;z-index:3;transition:transform var(--move) var(--ease),opacity 1s}
+.world>svg{position:absolute;left:0;top:0;overflow:visible}
+.grid{stroke:var(--faint);stroke-width:1}
+.tick{stroke:var(--dim);stroke-width:1}
+.yr{font:500 26px Plex;fill:var(--ink);letter-spacing:.02em}
+.mo{font:400 13px Plex;fill:var(--dim);letter-spacing:.14em}
+.curve{fill:none;stroke:var(--ai);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;transition:stroke-dashoffset var(--move) var(--ease),opacity 1s}
+.pt{fill:var(--bg);stroke:var(--ai);stroke-width:3;opacity:0;transition:opacity .6s}.pt.on{opacity:1}
+.mn{font:400 13px Plex;fill:var(--mute);opacity:0;transition:opacity .6s .3s;letter-spacing:.06em}.mn.on{opacity:1}
+.band{transition:opacity 1s}
+.eral{font:500 13px Plex;letter-spacing:.26em;fill:var(--mute)}
+.eral tspan.n{fill:var(--ai)}
+.isopen .era,.isopen .band{opacity:0}
+.erad{stroke:var(--dim);stroke-width:1;stroke-dasharray:4 6}
+/* milestones */
+.ms{position:absolute;left:0;top:0;width:0;height:0}
+.dot{position:absolute;box-sizing:border-box;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--bg);border:5px solid var(--ink);transform:scale(0);transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.ring{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2px solid var(--ai);opacity:0}
+.drop{position:absolute;width:0;border-left:1px dashed var(--dim);transform:scaleY(0);transform-origin:top;transition:transform .5s var(--ease)}
+.date{z-index:2;padding-left:14px!important;position:absolute;top:calc(var(--H) + 18px);transform:translateX(calc(-100% - 14px));font:500 17px Plex,monospace;letter-spacing:.14em;color:var(--ink);white-space:nowrap;opacity:0;transition:opacity .4s;background:var(--bg);padding:0 6px}
+.lead{position:absolute;top:calc(var(--H) + 1px);width:1px;height:77px;background:var(--dim);transform:scaleY(0);transform-origin:top;transition:transform .45s var(--ease)}
+.card{position:absolute;left:0;width:max-content;top:calc(var(--H) + 78px);display:flex;gap:44px;align-items:flex-start;opacity:0;clip-path:inset(0 0 100% 0);transition:clip-path .9s var(--ease),opacity .5s}
+.shot{flex:none;background:#fff;overflow:hidden;position:relative;box-shadow:0 0 0 1px var(--faint),0 22px 50px rgba(17,45,105,.14)}
+.bar{height:26px;background:#fff;display:flex;align-items:center;gap:6px;padding:0 10px;font:400 11px Plex;color:var(--mute);border-bottom:1px solid var(--faint)}
+.bar i{width:8px;height:8px;border-radius:50%;background:var(--faint);display:inline-block}
+.bar span{margin-left:8px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shot img{display:block;height:var(--ih);width:auto}
+.docc{box-sizing:border-box;padding:34px 38px;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.docc .dk{font:500 12px Plex;letter-spacing:.2em;color:var(--mute);text-transform:uppercase}
+.docc .dt{font:600 40px/1.05 Sch;letter-spacing:-.035em;color:#111}
+.docc pre{margin:6px 0 0;font:400 16px/1.6 Plex;color:var(--ink);background:#F4F5F8;border-left:3px solid var(--ai);padding:14px 18px;white-space:pre}
+.hl{position:absolute;border:3px solid var(--ai);opacity:0;transition:opacity .6s}
+.txt{width:640px;padding-top:2px}
+.kick{font:500 13px Plex,monospace;letter-spacing:.3em;color:var(--ai);text-transform:uppercase}
+.ttl{font:500 58px/1.04 Sch;letter-spacing:-.04em;margin:14px 0 0}
+.sub{font:400 22px/1.42 Sch;letter-spacing:-.01em;color:var(--mute);margin-top:16px;max-width:660px}
+.fig{display:flex;align-items:baseline;gap:22px;margin-top:22px;opacity:0;transform:translateY(8px);transition:opacity .6s,transform .6s}
+.num{font:500 116px/.9 Sch;letter-spacing:-.05em;white-space:nowrap;color:var(--ai)}
+.num small{font:500 17px Plex;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-left:14px}
+.lab{font:400 19px/1.4 Sch;color:var(--mute);max-width:380px}
+.src{margin-top:20px;font:400 12px/1.6 Plex,monospace;letter-spacing:.04em;color:var(--dim)}
+.ms.open .dot,.ms.seen .dot{transform:scale(1)}
+.ms.seen .dot{transform:scale(.7);background:var(--ink)}
+.ms.open .drop,.ms.seen .drop{transform:scaleY(1)}
+.ms.seen .drop{opacity:.5}
+.ms.open .date{opacity:1}
+.ms.open .lead{transform:scaleY(1)}
+.ms.open .card{clip-path:inset(0 0 0 0);opacity:1}
+.ms.open .fig{opacity:1;transform:none}
+.ms.open .hl{opacity:1}
+.ms.open .ring{animation:ring 1.6s 1.1s ease-out 2}
+.ms.open .dot{transition-delay:1.15s}.ms.open .drop{transition-delay:1.35s}.ms.open .date{transition-delay:1.6s}
+.ms.open .lead{transition-delay:1.9s}.ms.open .card{transition-delay:2.25s}.ms.open .fig{transition-delay:2.8s}.ms.open .hl{transition-delay:3.3s}
+@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(4.5);opacity:0}}
+/* full-screen statements */
+.zoom{position:absolute;left:160px;right:160px;align-items:center;text-align:center;top:0;bottom:0;z-index:12;display:flex;flex-direction:column;justify-content:center;opacity:0;transition:opacity 1s var(--ease);pointer-events:none}
+.zoom.on{opacity:1;transition-delay:.4s}
+.zoom .k{font:500 15px Plex,monospace;letter-spacing:.32em;color:var(--ai);text-transform:uppercase}
+.zoom .big{font:500 104px/1.02 Sch;letter-spacing:-.045em;margin-top:22px}
+.zoom .big em{letter-spacing:-.02em}
+.zoom .s{font:400 26px/1.45 Sch;color:var(--mute);margin:28px auto 0;max-width:1000px}
+.zoom .in>*{opacity:0;transform:translateY(14px);transition:opacity .8s,transform 1s cubic-bezier(.2,.7,.2,1)}
+.zoom.on .in>*{opacity:1;transform:none}
+.zoom.on .in>*:nth-child(2){transition-delay:.9s}.zoom.on .in>*:nth-child(3){transition-delay:1.8s}.zoom.on .in>*:nth-child(4){transition-delay:2.7s}
+.two{text-align:left;display:grid;grid-template-columns:1fr 1fr;gap:0 90px;margin-top:70px}
+.two>div{border-top:2px solid var(--ink);padding-top:26px}
+.two .n{font:500 14px Plex;letter-spacing:.3em;color:var(--mute)}
+.two h4{margin:18px 0 0;font:500 64px/1.05 Sch;letter-spacing:-.04em}
+.two .tag{display:inline-block;margin-top:20px;font:500 15px Plex;letter-spacing:.2em;color:var(--bg);background:var(--ai);padding:6px 12px;text-transform:uppercase}
+.two p{font:400 24px/1.45 Sch;color:var(--mute);margin:20px 0 0;max-width:640px}
+.vs{justify-content:center;display:flex;align-items:flex-end;gap:70px;margin-top:40px}
+.vs .c{display:flex;flex-direction:column}
+.vs .v{font:500 230px/.85 Sch;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.vs .l{font:500 15px Plex;letter-spacing:.2em;color:var(--mute);text-transform:uppercase;margin-top:18px}
+.vs .x{font:italic 400 60px News;color:var(--dim);padding-bottom:60px}
+.defs{text-align:left;display:grid;grid-template-columns:820px 1fr;gap:60px;align-items:center}
+.row{border-top:1px solid var(--dim);padding:26px 0 28px}
+.row:last-child{border-bottom:1px solid var(--dim)}
+.row .t{font:500 54px/1.05 Sch;letter-spacing:-.04em}
+.row .t span{color:var(--mute)}
+.row p{margin:12px 0 0;font:400 22px/1.45 Sch;color:var(--mute)}
+.row.all .t{color:var(--ai)}
+#loop .arc{fill:none;stroke:var(--ai);stroke-width:6;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.4s var(--ease) 1.2s}
+.zoom.on #loop .arc{stroke-dashoffset:0}
+#loop .node{opacity:0;transition:opacity .6s}
+.zoom.on #loop .node{opacity:1}
+#loop text{font-family:Sch}
+.hero{position:absolute;inset:0;z-index:12;opacity:0;transition:opacity 1s var(--ease);pointer-events:none}
+.hero.on{opacity:1}
+.hero .top{position:absolute;left:96px;right:96px;top:70px;display:flex;justify-content:space-between;align-items:center}
+.hero .top img{height:34px}
+.hero .top span{font:400 14px Plex;letter-spacing:.3em;color:var(--mute)}
+.hero .q{position:absolute;left:0;right:0;top:250px;text-align:center}
+.hero .q .k{font:500 15px Plex;letter-spacing:.36em;color:var(--ai)}
+.hero .q .t{font:500 124px/1 Sch;letter-spacing:-.05em;margin-top:26px}
+.hero .ln{position:absolute;top:660px;height:0;border-top:2px dashed var(--dim)}
+.hero .solid{position:absolute;top:659px;height:4px;background:var(--ink);border-radius:2px}
+.hero .end{position:absolute;top:660px;width:0;height:0}
+.hero .end i{position:absolute;left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;box-sizing:border-box;border:6px solid var(--ink);background:var(--bg)}
+.hero .end.b i{background:var(--ai);border-color:var(--ai)}
+.hero .end.b b{position:absolute;left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;border:2px solid var(--ai);animation:ring 2.2s ease-out infinite}
+.hero .lbl{position:absolute;top:44px;width:520px}
+.hero .a .lbl{left:-15px}.hero .b .lbl{right:-15px;text-align:right}
+.hero .lbl .d{font:500 17px Plex;letter-spacing:.16em;color:var(--mute)}
+.hero .lbl .x{font:500 40px/1.12 Sch;letter-spacing:-.035em;margin-top:14px}
+.hero .go{position:absolute;left:0;right:0;bottom:120px;text-align:center;font:italic 400 30px News;color:var(--ai)}
+/* opening */
+.o0{position:absolute;left:0;right:0;bottom:calc(1080px - var(--H) + 70px);text-align:center;z-index:12;transition:opacity 1.2s}
+.o0 img{height:46px;display:block;margin:0 auto 34px}
+.o0 .k{font:400 15px Plex,monospace;letter-spacing:.36em;color:var(--mute)}
+.o0 .t{font:500 150px/.98 Sch;letter-spacing:-.05em;margin-top:22px}
+.o0b{position:absolute;left:0;right:0;top:calc(var(--H) + 34px);text-align:center;z-index:12;font:italic 400 40px News;color:var(--ai);transition:opacity 1.2s}
+/* overview */
+#ov{position:absolute;left:0;top:0;z-index:5;opacity:0;transition:opacity 1.2s var(--ease)}
+#ov.on{opacity:1}
+#ov .cv{fill:none;stroke:var(--ai);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.4s var(--ease) .3s}
+#ov.on .cv{stroke-dashoffset:0}
+.ovn{position:absolute;z-index:6;opacity:0;transform:translate(-50%,-100%);text-align:center;transition:opacity .8s}
+.ovn.on{opacity:1}
+.ovn .n{font:500 46px/.95 Sch;white-space:nowrap;letter-spacing:-.05em;color:var(--ai);background:var(--bg);padding:0 8px}
+.ovn .n small{font:500 15px Plex;letter-spacing:.12em;margin-left:4px;color:var(--mute)}
+.ovn .l{font:400 12px Plex;letter-spacing:.14em;color:var(--mute);margin-top:6px;text-transform:uppercase}
+.ask{position:absolute;left:0;right:0;top:700px;text-align:center;z-index:6;opacity:0;transition:opacity 1.2s var(--ease)}
+.ask.on{opacity:1;transition-delay:3.6s}
+.ask .k{font:500 15px Plex;letter-spacing:.32em;color:var(--mute)}
+.ask .t{font:500 120px/1 Sch;letter-spacing:-.05em;margin-top:22px}
+.prog{position:absolute;left:0;bottom:0;height:4px;background:var(--ai);z-index:22;transition:width .8s var(--ease)}
+.still *{transition:none!important;animation:none!important}
+#hud{position:fixed;left:3.2vw;bottom:3.4vh;font:500 12px Plex;letter-spacing:.2em;color:var(--dim);text-transform:uppercase;user-select:none;z-index:30}
+#hud span{color:var(--ink)}
+#dots{position:fixed;right:3.2vw;bottom:3.6vh;display:flex;align-items:center;z-index:40}
+#dots i{box-sizing:content-box;width:6px;height:6px;border-radius:50%;padding:7px 3.5px;background-clip:content-box;background-color:var(--faint);cursor:pointer;transition:transform .2s}
+#dots i:hover{background-color:var(--ink);transform:scale(1.6)}
+#dots i.c{width:9px;height:9px}#dots i.gap{margin-left:14px}
+#dots i.dn{background-color:var(--dim)}#dots i.a{background-color:var(--ink)}
+#tip{position:fixed;right:3.2vw;bottom:calc(3.6vh + 30px);z-index:41;font:500 12px Plex;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);background:#fff;border:1px solid var(--faint);padding:7px 12px;white-space:nowrap;opacity:0;transition:opacity .15s;pointer-events:none}
+#tip b{font-weight:500;color:var(--dim);margin-right:10px}
+/* ---------- concept map (model & harness) ---------- */
+#mapl{position:absolute;inset:0;z-index:5;opacity:0;transition:opacity 1.2s var(--ease);pointer-events:none}
+#mapl.on{opacity:1}
+#cam{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;transition:transform 1.9s var(--ease)}
+#mk{position:absolute;left:120px;top:84px;font:500 14px Plex;letter-spacing:.3em;color:var(--ai);text-transform:uppercase;z-index:2}
+#mk span{color:var(--dim);margin-right:18px}
+#mk{background:rgba(242,242,242,.92);padding:8px 14px 8px 0;box-shadow:-20px 0 0 rgba(242,242,242,.92)}
+#mapl:not(.f-models) .g-models.dv{opacity:0!important}
+#cam text{paint-order:stroke;stroke:#F2F2F2;stroke-width:7px;stroke-linejoin:round}
+.e{opacity:.4;transition:opacity 1s var(--ease)}
+.e.core{opacity:1}
+#mapl.fx .e{opacity:.09}#mapl.fx .e.core{opacity:.22}
+#mapl.f-model .g-model,#mapl.f-models .g-models,#mapl.f-harness .g-harness,#mapl.f-bridge .g-bridge,#mapl.f-proof .g-proof,#mapl.all .e,#mapl .e.pick{opacity:1!important}
+.dv{opacity:0;transition:opacity 1s var(--ease) .5s}
+#mapl.f-model .g-model .dv,#mapl.f-models .g-models .dv,#mapl.f-models .g-models.dv,#mapl.f-harness .g-harness .dv,#mapl.f-bridge .g-bridge .dv,#mapl.f-proof .g-proof .dv,#mapl.f-proof .g-proof.dv,#mapl.all .dv,#mapl .pick .dv{opacity:1}
+#mapl.all .g-models.dv{opacity:0!important}
+.ed{stroke:var(--dim);stroke-width:1.5;fill:none}
+.br{stroke:var(--ai);stroke-width:2;stroke-dasharray:5 7;fill:none;transition:stroke-dasharray 1s}
+#mapl.f-bridge .br,#mapl.all .br{stroke-dasharray:none;stroke-width:3}
+.brl{font:500 15px Plex;letter-spacing:.12em;fill:var(--ai);text-anchor:middle;text-transform:uppercase}
+.hb{fill:var(--ink)}.ht{font:500 30px Sch;fill:#F2F2F2!important;stroke:none!important;text-anchor:middle;letter-spacing:-.02em}
+.nc{fill:#F2F2F2;stroke:var(--ink);stroke-width:3}.ns{fill:var(--ink)}
+.kn{cursor:pointer;pointer-events:none}#mapl.on .kn{pointer-events:auto}
+.halo{fill:none;stroke:var(--ai);stroke-width:2;opacity:0;transition:opacity .4s}.pick .halo{opacity:.4}
+.kl{font:500 25px Sch;fill:var(--ink);text-anchor:middle;letter-spacing:-.01em}
+.kls{font:500 19px Sch;fill:var(--mute);text-anchor:middle}
+.kv{font:600 30px Sch;fill:var(--ai);text-anchor:middle;letter-spacing:-.02em}
+.kd{font:400 14px Plex;fill:var(--mute);text-anchor:middle;letter-spacing:.04em}
+.ks{font:400 11.5px Plex;fill:var(--dim);text-anchor:middle;letter-spacing:.06em}
+.ax{font:400 11px Plex;fill:var(--dim);letter-spacing:.1em}
+.ml{font:500 13px Plex;fill:var(--ink)}
+
+#mapl.fn .e.lit{opacity:1!important}#mapl.fn .lit .dv,#mapl.fn .lit.dv{opacity:1}
+#mapl.fn .e.core.lit{opacity:1!important}
+.t3f{fill:none;stroke:var(--ai);stroke-width:2;stroke-dasharray:6 9}
+#card{position:absolute;left:1210px;top:150px;width:580px;z-index:3;opacity:0;transform:translateX(20px);transition:opacity .9s var(--ease),transform .9s var(--ease);pointer-events:none;font-variant-numeric:tabular-nums lining-nums}
+#card::before{content:'';position:absolute;left:-140px;right:-200px;top:-160px;bottom:-160px;z-index:-1;background:radial-gradient(ellipse 60% 60% at 50% 50%,rgba(242,242,242,.97) 55%,rgba(242,242,242,0) 100%)}
+#card.on{opacity:1;transform:none;transition-delay:.6s}
+#card .ch{font:500 38px Sch;color:var(--ink);letter-spacing:-.02em;line-height:1.1;margin-bottom:34px}
+#card .ci{margin-bottom:34px}
+#card .cv{font:600 76px Sch;color:var(--ai);letter-spacing:-.035em;line-height:1}
+#card .cv.s{font-size:38px;color:var(--ink);letter-spacing:-.02em}
+#card .cd{font:400 19px/1.45 Sch;color:var(--mute);margin-top:10px;max-width:520px}
+#card .ct{font:500 19px Sch;color:var(--ink);margin-bottom:14px}
+#card sup{font:500 11px Sch;color:var(--dim);margin-left:3px;vertical-align:6px}
+#card .cb{display:grid;grid-template-columns:170px 1fr 64px;align-items:center;gap:16px;font:400 18px Sch;color:var(--dim);height:34px}
+#card .cb i{height:10px;display:block}#card .cb b{display:block;height:100%;background:#C9CFDC}
+#card .cb em{font:inherit;font-style:normal;text-align:right}
+#card .cb.h{color:var(--ink);font-weight:500}#card .cb.h b{background:var(--ink)}
+#card .cr{display:flex;justify-content:space-between;gap:20px;font:400 18px Sch;color:var(--mute);padding:5px 0}
+#card .cr em{font:inherit;font-style:normal;color:var(--ink);text-align:right}
+#card .cf{font:400 13px/1.6 Sch;color:var(--dim);margin-top:-6px;max-width:540px}
+#card .cf span{margin-right:14px;white-space:nowrap}
+#card .cf sup{margin:0 3px 0 0;vertical-align:4px}
+/* quiet chrome: no breadcrumb, no counter; dots only on hover */
+#mk,#hud{display:none!important}
+.kd{font-family:Sch!important;font-size:16px!important;letter-spacing:0!important}
+.ks{font-family:Sch!important;font-size:13px!important;letter-spacing:0!important}
+.zoom.l{left:120px;right:auto;width:760px;align-items:flex-start;text-align:left}
+.zoom.r{left:1010px;right:110px;align-items:flex-start;text-align:left}
+.zoom.l .big,.zoom.r .big{font-size:78px}
+.zoom.l .s,.zoom.r .s{margin-left:0;max-width:720px}
+.zoom .vb{font:italic 400 40px News;color:var(--ai);margin-top:34px}
+.zoom .vb span{font:500 14px Plex;letter-spacing:.3em;color:var(--mute);font-style:normal;margin-right:16px;text-transform:uppercase}
+.zoom .mvis{margin:40px 0 14px}
+.zoom .mvis svg{overflow:visible;display:block}
+.zoom .dr{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s var(--ease)}
+.zoom.on .dr{stroke-dashoffset:0}
+.zoom .ann{opacity:0;transition:opacity .9s}
+.zoom.on .ann{opacity:1}
+.zoom .sm{font:400 13px Plex;letter-spacing:.06em;color:var(--dim);margin-top:22px}
+.ctx{display:flex;align-items:flex-end;gap:110px;justify-content:center}
+.ctx>div{display:flex;flex-direction:column;align-items:flex-start}
+.ctx .sq{background:var(--ink)}
+.ctx .sq.big{background:repeating-linear-gradient(180deg,var(--ai) 0 3px,#E5E9F1 3px 13px);transform-origin:0 100%;transform:scale(0);transition:transform 2.2s var(--ease) 1.5s}
+.zoom.on .ctx .sq.big{transform:none}
+.ctx .cl{font:400 14px/1.8 Plex;letter-spacing:.14em;color:var(--mute);margin-top:20px;text-transform:uppercase;text-align:left}
+.ctx .cl b{font:500 34px Sch;color:var(--ink);letter-spacing:-.02em;text-transform:none}
+.cal{display:flex;gap:12px;align-items:flex-end;justify-content:center}
+.cal i{width:84px;height:104px;border-radius:8px;font:500 13px Plex;font-style:normal;letter-spacing:.14em;display:flex;align-items:flex-end;padding:12px;box-sizing:border-box}
+.cal i.f{background:var(--ink);color:#98A3BB}
+.cal i.e{border:2px dashed var(--faint);color:var(--dim);justify-content:center;align-items:center;font:italic 400 40px News}
+.cal .cut{width:3px;height:170px;background:var(--ai);position:relative;margin:0 6px}
+.cal .cut span{position:absolute;bottom:182px;left:50%;transform:translateX(-50%);white-space:nowrap;font:500 13px Plex;letter-spacing:.24em;color:var(--ai);text-transform:uppercase}
+.buf path,.buf line{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.buf .pl{stroke:var(--ai)}
+.buf .gr{stroke:var(--faint);stroke-width:2;stroke-dasharray:4 8}
+
+/* ---------- route: pasang OpenCode ---------- */
+#rt{opacity:0;transition:opacity 1s var(--ease)}#mapl.f-route #rt{opacity:1}
+#rt .tk{fill:none;stroke:var(--ink);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+#rt .rbl{fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round;transition:stroke .6s,stroke-width .6s}
+#rt .rbl.on{stroke:var(--ai);stroke-width:9}
+#rt .zl{fill:none;stroke:var(--ink);stroke-width:3.5;stroke-linecap:round}
+#rt .zr{fill:none;stroke:var(--ai);stroke-width:2;stroke-dasharray:6 9}
+#rt .zk{font:500 13px Plex;letter-spacing:.26em;fill:var(--ai)}
+#rt .tm{fill:var(--ink)}
+#rt .tl{font:500 24px Sch;fill:var(--ink);letter-spacing:-.01em}
+#rt .td{font:400 15px Sch;fill:var(--mute)}
+#rt .rc{fill:#F2F2F2;stroke:var(--ink);stroke-width:5;transition:fill .5s,stroke .5s}
+#rt .rst.done .rc{fill:var(--ink)}
+#rt .rst.cur .rc{fill:var(--ai);stroke:var(--ai)}
+#rt .rh{fill:none;stroke:var(--ai);stroke-width:2;opacity:0;transition:opacity .5s}#rt .rst.cur .rh{opacity:.45}
+#rt .rn{font:500 12px Plex;letter-spacing:.22em;fill:var(--dim);text-anchor:middle}
+#rt .rl{font:500 25px Sch;fill:var(--ink);text-anchor:middle;letter-spacing:-.015em}
+#rt .ru{font:400 15px Sch;fill:var(--mute);text-anchor:middle}
+#rt .rst.cur .rl{fill:var(--ai)}
+#rt .t0{opacity:0;transition:opacity .8s}#rt.ov .t0{opacity:1}
+#rt .rk0{font:500 22px Plex;letter-spacing:.3em;fill:var(--ai)}
+#rt .rt0{font:500 104px Sch;fill:var(--ink);letter-spacing:-.04em}
+#rt .rs0{font:400 36px Sch;fill:var(--mute)}
+#rc{position:absolute;left:880px;top:112px;width:900px;z-index:3;opacity:0;transform:translateX(20px);transition:opacity .9s var(--ease),transform .9s var(--ease);pointer-events:none}
+#rc::before{content:'';position:absolute;left:-120px;right:-160px;top:-140px;bottom:-140px;z-index:-1;background:radial-gradient(ellipse 62% 62% at 50% 50%,rgba(242,242,242,.97) 60%,rgba(242,242,242,0) 100%)}
+#rc.on{opacity:1;transform:none;transition-delay:.7s}
+#rc .rk{font:500 14px Plex;letter-spacing:.28em;color:var(--ai);text-transform:uppercase;margin-bottom:22px}
+#rc .rk span{color:var(--dim);margin-right:14px}
+#rc .rs{position:relative;width:880px;background:#fff;box-shadow:0 0 0 1px var(--faint),0 22px 50px rgba(17,45,105,.14)}
+#rc .rs img{display:block;width:880px;height:auto}
+#rc .rs .hl{opacity:1;border-radius:4px}
+#rc .rt{font:500 34px/1.28 Sch;letter-spacing:-.02em;color:var(--ink);margin-top:34px;max-width:880px}
+#rc .rt b{font-weight:600;color:var(--ai)}
+#rc .rf{font:400 20px/1.5 Sch;color:var(--mute);margin-top:16px;max-width:840px}
+#rc .rf span{font:500 12px Plex;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);margin-right:12px}
+#rc .rf.w span{color:var(--ai)}
+#rc .rh2{font:500 66px/1.05 Sch;letter-spacing:-.04em;color:var(--ink);margin:6px 0 40px}
+#rc .rr{display:grid;grid-template-columns:200px 1fr;gap:24px;border-top:1px solid var(--faint);padding:22px 0}
+#rc .rr:last-child{border-bottom:1px solid var(--faint)}
+#rc .rr b{font:500 28px Sch;color:var(--ink);letter-spacing:-.02em}
+#rc .rr span{font:400 22px/1.4 Sch;color:var(--mute)}
+</style></head><body>
+<div id="st">
+  <div class="tex"></div>
+  <div class="horizon fade" id="hz"></div>
+  <div class="hdr fade" id="hd"><span id="hdl">Sesi 1 &nbsp;·&nbsp; Apa itu harness?</span><span id="hdr">Seberapa lama <b>AI</b> bisa kerja sendiri &nbsp;·&nbsp; METR</span></div>
+  <div id="yl" class="fade"></div>
+  <div class="world" id="w"><svg id="g" width="9000" height="1080"></svg></div>
+  <svg id="ov" width="1920" height="1080"></svg>
+  <div class="ask" id="ask"><div class="k">MENJAWAB → MENGERJAKAN → MENCAPAI TUJUAN → MENEMUKAN</div><div class="t">Apa yang <em>berubah?</em></div></div>
+  <div id="mapl"><div id="cam"></div><div id="mk"></div><div id="card"></div><div id="rc"></div></div>
+  <div class="zoom" id="z"></div>
+  <div class="hero" id="hero">
+   <div class="top"><img src="assets/df-logo.png" alt="DF Labs"><span>WORKSHOP GOTONG ROYONG DESA BERDAYA · SESI 1</span></div>
+   <div class="q"><div class="k">EMPAT TAHUN</div><div class="t">Apa yang terjadi<br>di <em>antaranya?</em></div></div>
+   <div class="solid" style="left:96px;width:160px"></div><div class="ln" style="left:256px;right:256px"></div><div class="solid" style="right:96px;width:160px;background:var(--ai)"></div>
+   <div class="end a" style="left:111px"><i></i><div class="lbl"><div class="d">30.11.2022</div><div class="x">AI menjawab<br>pertanyaan.</div></div></div>
+   <div class="end b" style="left:1809px"><b></b><i></i><div class="lbl"><div class="d">20.11.2026</div><div class="x">AI membuktikan soal<br>yang terbuka <em>167 tahun.</em></div></div></div>
+   <div class="go">Dari menjawab, sampai menemukan. &nbsp;↓</div>
+  </div>
+  <div class="prog" id="pg"></div>
+</div>
+<div id="hud"></div><div id="dots"></div><div id="tip"></div>
+<script>
+(function(){
+const H=560;
+const X=t=>300+(t-2022)*1500;
+const LA=Math.log10(0.4),KA=118;
+const Y=m=>H-(Math.log10(m)-LA)*KA;
+// METR 50% time horizon, minutes (same series as Peta OTOT)
+const METR=[[2022.0,.45,''],[2022.91,.6,'GPT-3.5'],[2023.20,3.5,'GPT-4'],[2024.37,6,'GPT-4o'],[2024.70,22,'o1-preview'],
+ [2024.95,39,'o1'],[2025.15,60,'Claude 3.7'],[2025.30,121,'o3'],[2025.60,214,'GPT-5'],[2025.88,320,'Opus 4.5'],
+ [2026.12,870,'Opus 4.6'],[2026.85,2400,'GPT-6 · Opus 5.5']];
+const ERAS=[[2022.91,2024.78,'01','MENJAWAB',0],[2024.78,2025.08,'02','MENGERJAKAN',.03],[2025.08,2026.87,'03','MENCAPAI TUJUAN',.055],[2026.87,2027.3,'04','MENEMUKAN',.085]];
+const interp=(P,t)=>{if(t<=P[0][0])return P[0][1];for(let i=0;i<P.length-1;i++)if(t<=P[i+1][0]){const f=(t-P[i][0])/(P[i+1][0]-P[i][0]);
+  return 10**(Math.log10(P[i][1])*(1-f)+Math.log10(P[i+1][1])*f)}return P.at(-1)[1]};
+const trunc=(P,t,fy)=>{const o=P.filter(r=>r[0]<t).map(r=>[X(r[0]),fy(r[1])]);o.push([X(Math.min(t,P.at(-1)[0])),fy(interp(P,t))]);return o};
+const plen=q=>q.reduce((s,p,i)=>i?s+Math.hypot(p[0]-q[i-1][0],p[1]-q[i-1][1]):0,0);
+const dOf=q=>q.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+
+const doc=(k,t,code)=>`<div class="docc" style="width:520px;height:300px"><div class="dk">${k}</div><div class="dt">${t}</div>${code?`<pre>${code}</pre>`:''}</div>`;
+const MS=[
+ {t:2022.91,date:'30.11.2022',kick:'01 — Menjawab',ttl:'Sebuah kotak obrolan dibuka <em>untuk umum.</em>',
+  url:'openai.com/index/chatgpt',img:'assets/chatgpt-title.png',ih:230,num:100,dec:0,unit:'juta',lab:'pengguna dalam dua bulan pertama. Kita nanya, dia jawab.',
+  src:'Sumber: OpenAI, 30 Nov 2022 · Reuters, mengutip UBS, 1 Feb 2023'},
+ {t:2023.20,date:'14.03.2023',kick:'01 — Menjawab seperti ahli',ttl:'Ujian advokat Amerika: dari 10% terbawah ke <em>10% teratas</em>.',
+  url:'openai.com/index/gpt-4-research',img:'assets/gpt4-exams.png',ih:330,iw:595,ihh:528,hl:[143,108,24,272],num:90,dec:0,unit:'persentil',
+  lab:'nilai GPT-4 di Uniform Bar Exam, menurut OpenAI. GPT-3.5: persentil 10.',src:'Sumber: OpenAI, GPT-4 Technical Report, 14 Mar 2023'},
+ {t:2024.70,date:'12.09.2024',kick:'01 — Menjawab lebih dalam',ttl:'AI tidak lagi langsung menjawab. Ia <em>berpikir dulu</em>.',
+  url:'openai.com/index/learning-to-reason-with-llms',img:'assets/o1-title.png',ih:240,num:83,dec:0,unit:'%',lab:'soal olimpiade matematika AIME terjawab. GPT-4o: 12%.',
+  src:'Sumber: OpenAI, Learning to reason with LLMs, 12 Sep 2024 · AIME 2024, konsensus 64 sampel'},
+ {t:2024.81,date:'22.10.2024',kick:'02 — Mengerjakan',ttl:'Lalu AI <em>diberi tangan</em>.',
+  sub:'Ia melihat layar, menggerakkan kursor, mengklik, mengetik. Sendiri.',
+  url:'anthropic.com/news/3-5-models-and-computer-use',img:'assets/computeruse.png',ih:280,src:'Sumber: Anthropic, Introducing computer use, 22 Okt 2024'},
+ {t:2025.15,date:'24.02.2025',kick:'03 — Mencapai tujuan',ttl:'Agent yang <em>tinggal di folder kerjamu.</em>',
+  sub:'Kamu kasih tujuan. Dia baca file, nulis kode, jalanin, ngecek hasilnya, lalu coba lagi sampai beres.',
+  url:'anthropic.com/news/claude-3-7-sonnet',img:'assets/claudecode.png',ih:300,src:'Sumber: Anthropic, Claude 3.7 Sonnet and Claude Code, 24 Feb 2025'},
+ {t:2025.55,date:'21.07.2025',kick:'03 — Mencapai tujuan',ttl:'Medali emas Olimpiade Matematika <em>Internasional</em>.',
+  url:'deepmind.google/discover/blog',img:'assets/imo.png',ih:300,num:35,dec:0,unit:'/ 42 poin',lab:'buktinya ditulis sendiri, dalam bahasa biasa. Dinilai resmi oleh IMO.',
+  src:'Sumber: Google DeepMind, 21 Jul 2025 · OpenAI mengumumkan skor yang sama, 19 Jul 2025'},
+ {t:2026.85,date:'20.11.2026',kick:'03 — Penggaris',ttl:'Sepanjang apa pekerjaan yang bisa diselesaikan AI <em>sendirian</em>?',
+  url:'metr.org/blog/2026-11-20-q4-2026-capability-update',img:'assets/metr.png',ih:230,num:40,dec:0,unit:'jam',
+  lab:'diukur dari waktu yang dibutuhkan ahli manusia. Berlipat dua kira-kira tiap 3,6 bulan.',
+  src:'Sumber: METR, Q4 2026 capability update, 20 Nov 2026 · rentang ketidakpastian lebar'},
+ {t:2026.89,date:'20.11.2026',kick:'04 — Menemukan',ttl:'Hipotesis Riemann. <em>Dibuktikan dengan bantuan AI</em>.',
+  url:'leanprover-community.github.io/blog',img:'assets/riemann.png',ih:300,num:167,dec:0,unit:'tahun',lab:'soal matematika paling terkenal, terbuka sejak 1859.',
+  src:'Sumber: Lean FRO & Mathlib Initiative, 21 Nov 2026'},
+];
+
+// ---------- chart ----------
+const NS='http://www.w3.org/2000/svg',g=document.getElementById('g');
+const el=(n,a,p=g)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+ERAS.forEach(([a,b,n,l,o])=>{el('rect',{x:X(a),y:0,width:X(b)-X(a),height:H,fill:'#2C4592','fill-opacity':o,class:'band'});
+  el('line',{x1:X(a),x2:X(a),y1:110,y2:H,class:'erad'});
+  const t=el('text',{x:X(a)+16,y:132,class:'eral era'});t.innerHTML=`<tspan class="n">${n}</tspan> · ${l}`});
+const GA=[[1,'1 menit'],[10,'10 menit'],[60,'1 jam'],[600,'10 jam']];
+GA.forEach(([m])=>el('line',{x1:-9000,x2:9000,y1:Y(m),y2:Y(m),class:'grid'}));
+const yl=document.getElementById('yl');
+GA.forEach(([m,s])=>{const d=document.createElement('div');d.className='ylab';d.style.top=Y(m)+'px';d.textContent=s;yl.appendChild(d)});
+for(let y=2022;y<=2027;y++){
+  el('line',{x1:X(y),x2:X(y),y1:H,y2:H+60,class:'tick'});
+  el('text',{x:X(y)+10,y:H+52,class:'yr'}).textContent=y;
+  if(y<2027)['APR','JUL','OKT'].forEach((s,i)=>{const x=X(y+(i+1)/4);el('line',{x1:x,x2:x,y1:H,y2:H+10,class:'tick'});el('text',{x:x+8,y:H+28,class:'mo'}).textContent=s});
+}
+const ptsA=METR.map(([t,m])=>[X(t),Y(m)]),totA=plen(ptsA);
+const curve=el('path',{d:dOf(ptsA),class:'curve'});curve.style.strokeDasharray=totA;curve.style.strokeDashoffset=totA;
+const marks=METR.map(([t,m,n])=>{if(!n)return null;const c=el('circle',{cx:X(t),cy:Y(m),r:6,class:'pt'});
+  const s=el('text',{x:X(t)+12,y:Y(m)-14,class:'mn'});s.textContent=n;return [t,c,s]}).filter(Boolean);
+
+// ---------- milestones ----------
+const w=document.getElementById('w');
+const els=MS.map(s=>{
+  const d=document.createElement('div');d.className='ms';
+  const x=X(s.t),y=Y(interp(METR,s.t));d.style.left=x+'px';
+  const hl=s.hl?`<div class="hl" style="left:${s.hl[0]/s.iw*100}%;top:calc(26px + ${s.hl[1]/s.ihh*s.ih}px);width:${s.hl[2]/s.iw*100}%;height:${s.hl[3]/s.ihh*s.ih}px"></div>`:'';
+  const fig=s.num!=null?`<div class="fig"><div class="num" data-n="${s.num}" data-d="${s.dec}">${fmt(s.num,s.dec)}<small>${s.unit}</small></div><div class="lab">${s.lab}</div></div>`:'';
+  const body=s.doc||`<img src="${s.img}">`;
+  d.innerHTML=`<div class="drop" style="top:${y}px;height:${H-y}px"></div><div class="ring" style="top:${y}px"></div><div class="dot" style="top:${y}px"></div>
+   <div class="date">${s.date}</div><div class="lead"></div>
+   <div class="card" style="--ih:${s.ih||300}px"><div class="shot"><div class="bar"><i></i><i></i><i></i><span>${s.url}</span></div>${body}${hl}</div>
+    <div class="txt"><div class="kick">${s.kick}</div><div class="ttl">${s.ttl}</div>${s.sub?`<div class="sub">${s.sub}</div>`:''}${fig}
+     <div class="src">${s.src}</div></div></div>`;
+  w.appendChild(d);return d});
+function fmt(v,d){return (+v).toFixed(d).replace('.',',')}
+
+// ---------- overview ----------
+const ov=document.getElementById('ov');
+const T0=2022.75,T1=2026.95,OX=t=>200+(t-T0)*(1520/(T1-T0));
+ERAS.forEach(([a,b,n,l,o])=>{const x0=OX(Math.max(a,T0)),x1=OX(Math.min(b,T1));
+  el('rect',{x:x0,y:0,width:x1-x0,height:H,fill:'#2C4592','fill-opacity':o},ov);
+  el('line',{x1:x0,x2:x0,y1:110,y2:H,class:'erad'},ov);
+  const t=el('text',{x:x0+12,y:150,class:'eral',style:'font-size:11px'},ov);t.innerHTML=`<tspan class="n" x="${x0+12}">${n}</tspan><tspan x="${x0+12}" dy="18">${l}</tspan>`});
+el('line',{x1:0,x2:1920,y1:H,y2:H,stroke:'#98A3BB'},ov);
+[2023,2024,2025,2026].forEach(y=>{el('line',{x1:OX(y),x2:OX(y),y1:H,y2:H+24,class:'tick'},ov);el('text',{x:OX(y)+8,y:H+30,class:'yr',style:'font-size:20px'},ov).textContent=y});
+const ovP=[[T0,interp(METR,T0)],...METR.filter(r=>r[0]>T0)].map(([t,m])=>[OX(t),Y(m)]);
+el('path',{d:dOf(ovP),class:'cv',pathLength:1},ov);
+const OVN=[[2022.91,'Menjawab','2022'],[2024.81,'Mengerjakan','2024'],[2025.15,'Mencapai tujuan','2025'],[2026.89,'Menemukan','2026']];
+const ovn=OVN.map(([t,n,l],i)=>{const x=OX(t),y=Y(interp(METR,t));
+  el('circle',{cx:x,cy:y,r:9,fill:'#F2F2F2',stroke:'#112D69','stroke-width':5},ov);
+  const d=document.createElement('div');d.className='ovn';d.style.left=x+'px';d.style.top=(y-22)+'px';
+  if(i==0){d.style.transform='translate(-10%,-100%)'}
+  if(i==1){d.style.transform='translate(-50%,0)';d.style.top=(y+22)+'px'}
+  if(i==2){d.style.transform='translate(-100%,-100%)';d.style.left=(x-8)+'px';d.style.textAlign='right'}
+  if(i==3){d.style.transform='translate(-100%,-30%)';d.style.left=(x-24)+'px';d.style.textAlign='right'}
+  d.style.transitionDelay=(1+i*.6)+'s';d.innerHTML=`<div class="n">${n}</div><div class="l">${l}</div>`;
+  document.getElementById('st').appendChild(d);return d});
+
+// ---------- statements ----------
+const LOOP=`<svg id="loop" width="760" height="640" viewBox="-60 0 760 640">
+ <defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2C4592"/></marker></defs>
+ ${[0,1,2,3].map(i=>{const a0=(-90+i*90+14)*Math.PI/180,a1=(-90+i*90+76)*Math.PI/180,r=230;
+   return `<path class="arc" pathLength="1" marker-end="url(#ah)" d="M${320+r*Math.cos(a0)} ${320+r*Math.sin(a0)} A${r} ${r} 0 0 1 ${320+r*Math.cos(a1)} ${320+r*Math.sin(a1)}"/>`}).join('')}
+ <circle cx="320" cy="320" r="118" fill="#112D69"/>
+ <text x="320" y="312" text-anchor="middle" fill="#F2F2F2" font-size="40" font-weight="500" letter-spacing="-1.5">Model</text>
+ <text x="320" y="350" text-anchor="middle" fill="#98A3BB" font-size="22" font-family="Plex" letter-spacing="3">OTAK</text>
+ ${[['Baca file',320,62],['Jalanin',590,320],['Lihat hasil',320,592],['Coba lagi',50,320]].map(([t,x,y],i)=>
+   `<g class="node" style="transition-delay:${1.2+i*.55}s"><rect x="${x-92}" y="${y-30}" width="184" height="60" rx="30" fill="#F2F2F2" stroke="#2C4592" stroke-width="2.5"/>
+    <text x="${x}" y="${y+9}" text-anchor="middle" fill="#112D69" font-size="25" font-weight="500" letter-spacing="-.6">${t}</text></g>`).join('')}
+</svg>`;
+// ---------- concept map: model & harness ----------
+// node: [id,x,y,kind('n'|'s'),label,data lines [[cls,text]],groups,side]
+const KM=[520,580],KH=[1480,580];
+const KN=[
+ ['intel',520,320,'n','Intelligence',[['kv','indeks 32 – 65'],['kd','7 model teratas'],['ks','Artificial Analysis · dicek 6 Des 2026']],'model','l'],
+ ['intent',320,190,'s','Intent',[['kd','Arena IF · Gemini 4 #1']],'model'],
+ ['creat',520,135,'s','Creativity',[['kd','EQ-Bench · Arena']],'model'],
+ ['reason',730,190,'s','Reasoning',[['kd','HLE · 43 – 74%']],'model bridge'],
+ ['mm',225,580,'n','Multimodal',[['kv','89,5%'],['kd','MMMU-Pro · GPT-6.2'],['kd','teks · gambar · suara · video']],'model'],
+ ['cut',790,430,'n','Knowledge cutoff',[['kv','Mar – Jun 2026'],['kd','cutoff 3 model teratas']],'model bridge'],
+ ['ctx',790,740,'n','Context window',[['kv','8K → 1M token'],['kd','GPT-4 2023 → 2026']],'model bridge'],
+ ['price',520,880,'n','Price',[['kv','$0,60 – $26,54'],['kd','biaya menjalankan seluruh tes']],'model models','r'],
+ ['loop',1210,190,'n','Loop',[['kv','80% → 91%'],['kd','HumanEval · GPT-4 + loop refleksi'],['ks','Shinn dkk., Reflexion, 2023']],'harness bridge'],
+ ['tools',1210,430,'n','Tools',[['kv','38% → 90%'],['kd','SimpleQA · GPT-4o + web search'],['ks','OpenAI, Mar 2025']],'harness bridge'],
+ ['mem',1210,740,'n','Memory',[['kv','+39%'],['kd','agentic search · memory + context editing'],['ks','Anthropic, Sep 2025']],'harness bridge'],
+ ['rules',1760,580,'n','Rules',[['kv','−84%'],['kd','permintaan izin · sandbox Claude Code'],['ks','Anthropic, Okt 2025']],'harness'],
+ ['proof',1480,880,'n','Model sama, 9 harness',[],'proof','r'],
+ ['ex',1990,340,'n','Contoh harness',[],'ex'],
+ ['cc',1930,170,'s','Claude Code',[['kd','Anthropic · Claude']],'ex'],
+ ['cx',2130,150,'s','Codex',[['kd','OpenAI · GPT']],'ex'],
+ ['ag',2300,250,'s','Antigravity',[['kd','Google · Gemini + Claude']],'ex','r'],
+ ['gb',2300,400,'s','Grok Build',[['kd','eks-Cursor · multi-model']],'ex','r'],
+ ['oc',2140,480,'n','OpenCode',[['kd','open source · 200+ provider']],'ex','r'],
+];
+const KE=[['M','intel','model'],['M','mm','model'],['M','cut','model'],['M','ctx','model'],['M','price','model models'],
+ ['intel','intent','model'],['intel','creat','model'],['intel','reason','model'],
+ ['H','loop','harness'],['H','tools','harness'],['H','mem','harness'],['H','rules','harness'],['H','proof','harness proof'],
+ ['H','ex','ex'],['ex','cc','ex'],['ex','cx','ex'],['ex','ag','ex'],['ex','gb','ex'],['ex','oc','ex']];
+const KB=[['reason','loop','cek & ulangi'],['cut','tools','cari sendiri'],['ctx','mem','simpan di luar']];
+// view: [cx,cy,scale,screenX]
+const VIEW={ov:[1340,505,.75],all:[1340,530,.74],model:[550,589,.95],models:[520,1060,1.75],harness:[1480,520,1.08],bridge:[1000,584,.98],proof:[1485,955,2.1],
+ intel:[520,250,1.2,640],intent:[320,190,1.6,600],reason:[730,190,1.6,600],creat:[520,135,1.6,600],mm:[225,600,1.5,600],cut:[790,450,1.5,600],
+ ctx:[790,760,1.4,600],price:[520,900,1.4,640],loop:[1210,210,1.5,600],tools:[1210,450,1.5,600],mem:[1210,760,1.5,600],rules:[1760,600,1.5,600],
+ proofc:[1480,930,1.8,620],ex:[2200,340,1.0,640],oc:[2140,480,1.5,560]};
+function mapSVG(){
+  const P={M:KM,H:KH};KN.forEach(n=>P[n[0]]=[n[1],n[2]]);
+  const R=id=>id=='M'||id=='H'?66:(KN.find(n=>n[0]==id)[3]=='s'?8:13);
+  const G=g=>' '+g.split(' ').map(x=>'g-'+x).join(' ');
+  const seg=(a,b)=>{const[x1,y1]=P[a],[x2,y2]=P[b],d=Math.hypot(x2-x1,y2-y1),ra=R(a)+4,rb=R(b)+4;
+    return `x1="${(x1+(x2-x1)*ra/d).toFixed(1)}" y1="${(y1+(y2-y1)*ra/d).toFixed(1)}" x2="${(x2-(x2-x1)*rb/d).toFixed(1)}" y2="${(y2-(y2-y1)*rb/d).toFixed(1)}"`};
+  let s=`<svg width="1920" height="1080" style="overflow:visible"><defs><pattern id="dg" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="1.3" fill="#D0D4DD"/></pattern></defs>
+  <rect x="-1400" y="-1000" width="5200" height="3400" fill="url(#dg)"/>`;
+  // T3 frame (a window over several harnesses)
+  s+=`<g class="e g-ex" data-id="t3"><rect class="t3f" x="1840" y="70" width="720" height="540" rx="30"/><text class="kl" x="1868" y="566" style="text-anchor:start">T3 Code</text><text class="kd dv" x="1868" y="592" style="text-anchor:start">satu aplikasi, menjalankan banyak harness</text></g>`;
+  s+=`<line class="e core ed" ${seg('M','H')} style="stroke-dasharray:2 8"/>`;
+  KE.forEach(([a,b,g])=>s+=`<line class="e ed${G(g)}" data-id="${b}" ${seg(a,b)}/>`);
+  KB.forEach(([a,b,t])=>{const[x1,y1]=P[a],[x2,y2]=P[b];s+=`<g class="e g-bridge" data-id="br"><line class="br" ${seg(a,b)}/><text class="brl dv" x="${(x1+x2)/2}" y="${(y1+y2)/2-16}">${t}</text></g>`});
+  [['M',KM,'Model','model models'],['H',KH,'Harness','harness proof']].forEach(([id,[x,y],t,g])=>
+    s+=`<g class="e core${G(g)}" data-id="${id}"><circle class="hb" cx="${x}" cy="${y}" r="66"/><text class="ht" x="${x}" y="${y+10}">${t}</text></g>`);
+  KN.forEach(([id,x,y,k,lab,dl,g,sd])=>{const r=k=='s'?8:13,R2=!!sd,lx=sd=='r'?x+r+18:sd=='l'?x-r-18:x,st=sd?` style="text-anchor:${sd=='r'?'start':'end'}"`:'';
+    s+=`<g class="e kn${G(g)}" data-id="${id}"><circle class="halo" cx="${x}" cy="${y}" r="${r+16}"/><circle cx="${x}" cy="${y}" r="${r+22}" fill="transparent"/>
+    <circle class="${k=='s'?'ns':'nc'}" cx="${x}" cy="${y}" r="${r}"/><text class="${k=='s'?'kls':'kl'}" x="${lx}" y="${R2?y+9:y-r-16}"${st}>${lab}</text>`;
+    let yy=R2?y+48:y+r+40;dl.forEach(([c,t])=>{s+=`<text class="${c} dv" x="${lx}" y="${yy}"${st}>${t}</text>`;yy+=c=='kv'?28:21});
+    if(id=='ctx'){const bx=x+128,by=y+34;s+=`<g class="dv"><rect x="${bx}" y="${by+44}" width="3" height="3" fill="#112D69"/><text class="ax" x="${bx-2}" y="${by+68}">8K</text>
+      <rect x="${bx+26}" y="${by+13}" width="34" height="34" fill="#2C4592"/><text class="ax" x="${bx+26}" y="${by+68}">1M · 125×</text></g>`}
+    if(id=='proof'){const X=n=>1260+n*.88,py=y+70;
+      s+=`<g class="dv"><line x1="${X(0)}" x2="${X(500)}" y1="${py}" y2="${py}" stroke="#D0D4DD" stroke-width="6" stroke-linecap="round"/>
+      <line x1="${X(168)}" x2="${X(317)}" y1="${py}" y2="${py}" stroke="#2C4592" stroke-width="10" stroke-linecap="round"/>
+      <circle cx="${X(168)}" cy="${py}" r="9" fill="#F2F2F2" stroke="#2C4592" stroke-width="3"/><circle cx="${X(317)}" cy="${py}" r="9" fill="#2C4592"/>
+      <text class="kv" x="${X(168)}" y="${py-24}" style="fill:#98A3BB">168</text><text class="kv" x="${X(317)}" y="${py-24}">317</text>
+      <text class="ax" x="${X(0)}" y="${py+30}">0</text><text class="ax" x="${X(500)}" y="${py+30}" text-anchor="end">500 BUG</text>
+      <text class="kd" x="${X(250)}" y="${py+56}">bug terselesaikan · SWE-bench Verified · Claude 3.5 Sonnet</text>
+      <text class="ks" x="${X(250)}" y="${py+78}">Liu dkk., arXiv 2609.17394, Sep 2026</text></g>`}
+    s+='</g>'});
+  const MX=c=>140+(Math.log10(c)-Math.log10(.4))/2*760,MY=v=>1215-(v-28)/40*180;
+  let m=`<g class="e g-models dv">`;
+  [30,40,50,60].forEach(v=>m+=`<line x1="140" x2="900" y1="${MY(v)}" y2="${MY(v)}" stroke="#D0D4DD"/><text class="ax" x="128" y="${MY(v)+4}" text-anchor="end">${v}</text>`);
+  [[.5,'$0,5'],[1,'$1'],[5,'$5'],[10,'$10'],[30,'$30']].forEach(([c,t])=>m+=`<text class="ax" x="${MX(c)}" y="1236" text-anchor="middle">${t}</text>`);
+  m+=`<text class="ax" x="140" y="1010">↑ SKOR</text><text class="ax" x="900" y="1258" text-anchor="end">BIAYA PER TES →</text>`;
+  [['Claude Fable 5.2',26.54,65,'start',14,5,1],['GPT-6.2',4.0,62,'end',-13,-9,1],['Gemini 4',6.44,62,'start',13,-9,1],['Kimi K3.1',3.68,47,'end',-12,-4,0],['Qwen4',3.27,43,'end',-12,16,0],['GLM-5.4',5.08,42,'start',12,10,0],['DeepSeek V4.1',.6,32,'start',12,5,0]]
+   .forEach(([n,c,v,an,dx,dy,t])=>m+=`<circle cx="${MX(c)}" cy="${MY(v)}" r="${t?7:6}" fill="${t?'#112D69':'#F2F2F2'}" stroke="${t?'#112D69':'#2C4592'}" stroke-width="2.2"/><text class="ml" x="${MX(c)+dx}" y="${MY(v)+dy}" text-anchor="${an}">${n} <tspan style="fill:#98A3BB">${v} · $${c.toFixed(2).replace('.',',')}</tspan></text>`);
+  m+=`<path d="M${MX(4)} ${MY(70)} V${MY(71.5)} H${MX(26.5)} V${MY(70)}" fill="none" stroke="#2C4592" stroke-width="1.5"/><text class="ax" x="${(MX(4)+MX(26.5))/2}" y="${MY(71.5)-8}" text-anchor="middle" style="fill:#2C4592">SELISIH 3 POIN · HARGA 6×</text></g>`;
+  return s+m+'</svg>'}
+function camT([cx,cy,s,sx=960]){return `translate(${sx-cx*s}px,${580-cy*s}px) scale(${s})`}
+
+// ---------- data cards (helper panel) ----------
+// items: ['v',value,desc,src] · ['bars',title,max,[[name,val,label]],src] · ['rows',title,[[a,b]],src]
+const CARD={
+ intel:['Intelligence',[['bars','Intelligence Index · gabungan beberapa tes',70,[['Claude Fable 5.2',65],['GPT-6.2',62],['Gemini 4',62],['Kimi K3.1',47],['Qwen4',43],['GLM-5.4',42],['DeepSeek V4.1',32]],'Artificial Analysis · dicek 6 Des 2026']]],
+ intent:['Intent · mengikuti instruksi',[['rows','Arena · kategori Instruction Following (Elo)',[['1 · Gemini 4 Argon','1528'],['2 · Gemini 4 Carbon','1525'],['3 · Gemini 4 Neon','1517'],['3 · Claude Opus 5.5','1517'],['9 · Claude Fable 5.2','1500']],'arena.ai · ±3 juta suara · 22 Nov 2026'],
+   ['v','','Skor IFBench untuk model akhir 2026 belum tersedia','Artificial Analysis · terakhir model Jun 2026']]],
+ reason:['Reasoning',[['bars',"Humanity's Last Exam · soal tingkat pakar",100,[['Claude Fable 5.2',74.3,'74,3%'],['Kimi K3.1',52.5,'52,5%'],['DeepSeek V4.1',43.3,'43,3%']],'Artificial Analysis · Des 2026 · GPT-6.2 & Gemini 4 belum ada skor']]],
+ creat:['Creativity',[['rows','EQ-Bench Creative Writing v3 (Elo)',[['GPT-6 Astra','2175'],['Kimi K3.1 Pro','2170'],['Claude Fable 5.1','2151']],'eqbench.com · data 3 Des 2026'],
+   ['rows','Arena · Creative Writing (Elo)',[['Claude Fable 5.2','1525'],['Gemini 4 Argon','1521'],['Claude Opus 5.5','1518']],'arena.ai · 22 Nov 2026'],
+   ['v','0,28%','jawaban LLM yang masuk 10% teratas kreativitas manusia','Haase dkk., arXiv 2504.12320, Apr 2025']]],
+ mm:['Multimodal',[['v','76 – 89%','ahli manusia di MMMU · GPT-4V saat itu 56%','Yue dkk., MMMU, Nov 2023'],
+   ['bars','MMMU-Pro · versi lebih sulit, 2026',100,[['GPT-6.2',89.5,'89,5%'],['Gemini 4 Carbon',89,'89%'],['Kimi K3.1',83.9,'83,9%'],['DeepSeek V4.1',80.6,'80,6%'],['GLM-5.4',79.4,'79,4%']],'Artificial Analysis · Des 2026'],
+   ['rows','Input yang diterima',[['Gemini 4','teks · gambar · suara · video'],['Qwen4 · GLM-5.4','teks · gambar · video'],['Fable · GPT · Kimi · DeepSeek','teks · gambar']],'Artificial Analysis · Des 2026']]],
+ cut:['Knowledge cutoff',[['rows','Pengetahuan berhenti di',[['Claude Fable 5.2','Jun 2026'],['GPT-6.2','18 Mei 2026'],['Gemini 4 Neon','Mar 2026']],'dokumen resmi Anthropic, OpenAI, Google'],
+   ['v','5 bulan','jarak cutoff → rilis Claude Fable 5.2 (Jun → 9 Nov 2026)','Anthropic · Artificial Analysis'],
+   ['v','18 bulan','GPT-4: data sampai Sep 2021, rilis Mar 2023','OpenAI, Mar 2023']]],
+ ctx:['Context window',[['rows','Berapa banyak teks sekali baca',[['Mar 2023','GPT-4 · 8K (32K terbatas)'],['Mei 2023','Claude · 100K'],['Nov 2023','Claude 2.1 · 200K ≈ 500 halaman'],['Feb 2024','Gemini 1.5 · 1M (preview)'],['Des 2026','7 model teratas · ±1M']],'OpenAI · Anthropic · Google · Artificial Analysis'],
+   ['v','75,8% → 53,8%','jawaban di dokumen ke-1 vs ke-10 (dari 20) · tanpa dokumen: 56,1%','Liu dkk., Lost in the Middle, 2023'],
+   ['bars','AA-LCR · menalar di konteks panjang',100,[['Kimi K3.1',86.3,'86,3%'],['Claude Fable 5.2',83.3,'83,3%'],['DeepSeek V4.1',82.7,'82,7%']],'Artificial Analysis · Des 2026']]],
+ price:['Price',[['v','±10× / tahun','harga untuk kemampuan yang sama turun','a16z, LLMflation, Nov 2024'],
+   ['rows','Harga per 1 juta token · input / output',[['GPT-4 · Mar 2023','$30 / $60'],['Claude Fable 5.2','$8 / $40'],['GPT-6.2','$8 / $40'],['Gemini 4','$3 / $15'],['Kimi K3.1','$2 / $10'],['Qwen4','$1,50 / $4,50'],['GLM-5.4','$1,40 / $4,40'],['DeepSeek V4.1','$0,30 / $1,20']],'OpenAI 2023 · Artificial Analysis Des 2026'],
+   ['v','40× / tahun','level GPT-4 di soal sains PhD (GPQA)','Epoch AI, Mar 2025']]],
+ loop:['Loop',[['v','80% → 91%','HumanEval · GPT-4 sendiri vs + loop refleksi','Shinn dkk., Reflexion, 2023']]],
+ tools:['Tools',[['v','38% → 90%','SimpleQA · GPT-4o sendiri vs + web search','OpenAI, Mar 2025']]],
+ mem:['Memory',[['v','+39%','agentic search · memory + context editing','Anthropic, Sep 2025 · tes internal'],
+   ['v','−84%','token terpakai · tes 100 giliran','Anthropic, Sep 2025 · tes internal'],
+   ['v','300 vs 113K token','prompt yang difokuskan mengalahkan prompt penuh, di semua model yang diuji','Chroma, Context Rot, Jul 2025']]],
+ rules:['Rules',[['v','−84%','permintaan izin · sandbox Claude Code','Anthropic, Okt 2025 · pemakaian internal']]],
+ proof:['Model sama, harness beda',[['v','168 → 317','bug terselesaikan dari 500 · Claude 3.5 Sonnet · 9 harness','Liu dkk., arXiv 2609.17394, Sep 2026'],
+   ['bars','Terminal-Bench 2.0 · Claude Opus 4.6',100,[['Meta-Harness',76.4,'76,4%'],['Capy',75.3,'75,3%'],['Terminus-KIRA',74.7,'74,7%'],['Droid',69.9,'69,9%'],['Terminus 2',62.9,'62,9%'],['Claude Code',58,'58,0%']],'tbench.ai · dicek 7 Des 2026',['Meta-Harness','Claude Code']],
+   ['v','64,3% vs 47,4%','Gemini 3 Flash · Junie CLI vs Gemini CLI','tbench.ai · dicek 7 Des 2026']]],
+ ex:['Contoh harness',[['rows','Pembuat · model · kode',[['Claude Code','Anthropic · Claude · tertutup'],['Codex','OpenAI · terutama GPT · open source'],['Antigravity','Google · Gemini + Claude · tertutup'],['Grok Build','eks-Cursor · multi-model · tertutup'],['OpenCode','Anomaly · 200+ provider · open source']],'situs resmi · dicek 7 Des 2026'],
+   ['rows','Berubah tahun ini',[['18 Jun 2026','Gemini CLI → Antigravity CLI'],['30 Nov 2026','Cursor → Grok Build (SpaceX)']],'Google Developers Blog · forum Cursor']]],
+ t3:['T3 Code',[['v','T3 Code','bukan harness: satu aplikasi untuk menjalankan Claude Code, Codex, Antigravity, OpenCode, Grok Build','t3.codes · dicek 7 Des 2026'],
+   ['rows','Fakta',[['Lisensi','MIT · gratis'],['Bentuk','desktop · iOS/Android · browser'],['Model','ikut harness yang dijalankan'],['GitHub','91 ribu bintang']],'GitHub · 7 Des 2026']]],
+ oc:['OpenCode',[['rows','Fakta',[['Model','200+ provider, termasuk model lokal'],['Bentuk','terminal · desktop · HP'],['Lisensi','MIT · open source'],['Mulai','gratis, atau pakai langganan yang ada'],['GitHub','231 ribu bintang']],'opencode.ai · GitHub · dicek 7 Des 2026'],
+   ['v','Sesi set-up','OpenCode desktop dipakai di sesi terakhir','']]],
+};
+function cardHTML([h,items]){let o=`<div class="ch">${h}</div>`,src=[],hero=false;
+  const ref=x=>{if(!x)return'';let i=src.indexOf(x);if(i<0){src.push(x);i=src.length-1}return `<sup>${i+1}</sup>`};
+  items.forEach(it=>{const t=it[0];o+='<div class="ci">';
+    if(t=='v'){const big=it[1]&&!hero;if(it[1])hero=true;o+=(it[1]?`<div class="cv${big?'':' s'}">${it[1]}</div>`:'')+`<div class="cd">${it[2]}${ref(it[3])}</div>`}
+    if(t=='bars'){const hi=it[5]||[it[3][0][0]];o+=`<div class="ct">${it[1]}${ref(it[4])}</div>`;it[3].forEach(([n,v,l])=>o+=`<div class="cb${hi.includes(n)?' h':''}"><span>${n}</span><i><b style="width:${v/it[2]*100}%"></b></i><em>${l||v}</em></div>`)}
+    if(t=='rows'){o+=`<div class="ct">${it[1]}${ref(it[3])}</div>`;it[2].forEach(([a,b])=>o+=`<div class="cr"><span>${a}</span><em>${b}</em></div>`)}
+    o+='</div>'});
+  if(src.length)o+=`<div class="cf">${src.map((x,i)=>`<span><sup>${i+1}</sup>${x}</span>`).join(' ')}</div>`;return o}
+// small visuals
+function mmSVG(){const L=[['01','teks'],['02','foto nota'],['03','pesan suara'],['04','dokumen']];
+  return `<svg width="1040" height="300">${L.map(([n,t],i)=>{const y=12+i*72;return `<path class="dr" pathLength="1" style="fill:none;stroke:#2C4592;stroke-width:2.5;transition-delay:${1.3+i*.25}s" d="M290 ${y+25} C 560 ${y+25}, 600 150, 830 150"/>
+   <rect x="0" y="${y}" width="290" height="50" rx="25" fill="#F2F2F2" stroke="#2C4592" stroke-width="2"/><text x="28" y="${y+32}" font-family="Plex" font-size="13" letter-spacing="2" fill="#98A3BB">${n}</text><text x="70" y="${y+33}" font-size="22" fill="#112D69" font-weight="500">${t}</text>`}).join('')}
+   <circle cx="920" cy="150" r="92" fill="#112D69"/><text x="920" y="160" text-anchor="middle" font-size="32" font-weight="500" fill="#F2F2F2">Model</text></svg>`}
+function triSVG(shapes){const C=[[400,50],[90,470],[710,470]],G=[400,330],N=[['Intent','PAHAM MAKSUDMU'],['Reasoning','BERPIKIR RUNTUT'],['Creativity','MENCARI JALAN BARU']];
+  const P=w=>C.map(([x,y],i)=>`${G[0]+w[i]*(x-G[0])},${G[1]+w[i]*(y-G[1])}`).join(' ');
+  let s=`<svg width="800" height="${shapes?560:600}" viewBox="0 0 800 ${shapes?560:600}">`;
+  [1,.66,.33].forEach(f=>s+=`<polygon points="${P([f,f,f])}" fill="none" stroke="${f==1?'#98A3BB':'#D0D4DD'}" stroke-width="${f==1?2:1}"/>`);
+  C.forEach(([x,y])=>s+=`<line x1="${G[0]}" y1="${G[1]}" x2="${x}" y2="${y}" stroke="#D0D4DD"/>`);
+  if(shapes){s+=`<polygon class="ann" style="transition-delay:1.4s" points="${P([.8,.95,.4])}" fill="rgba(17,45,105,.16)" stroke="#112D69" stroke-width="3"/>
+    <polygon class="ann" style="transition-delay:2.2s" points="${P([.7,.42,.97])}" fill="rgba(44,69,146,.10)" stroke="#2C4592" stroke-width="3" stroke-dasharray="10 7"/>
+    <g class="ann" style="transition-delay:1.4s"><rect x="0" y="0" width="22" height="6" fill="#112D69"/><text x="34" y="8" font-family="Plex" font-size="14" letter-spacing="2" fill="#112D69">MODEL A · KOKOH</text></g>
+    <g class="ann" style="transition-delay:2.2s"><rect x="0" y="30" width="22" height="6" fill="#2C4592"/><text x="34" y="38" font-family="Plex" font-size="14" letter-spacing="2" fill="#2C4592">MODEL B · PENJELAJAH</text></g>`}
+  C.forEach(([x,y],i)=>{const up=i==0,ax=i==0?'middle':i==1?'start':'end',tx=i==0?x:i==1?x-40:x+40,ty=up?y-12:y+56;
+    s+=`<g class="${shapes?'':'ann'}" style="transition-delay:${1+i*.5}s"><circle cx="${x}" cy="${y}" r="9" fill="#2C4592"/>${shapes?'':`<text x="${tx}" y="${ty}" text-anchor="${ax}" font-size="34" font-weight="500" letter-spacing="-.5" fill="#112D69">${N[i][0]}</text><text x="${tx}" y="${ty+26}" text-anchor="${ax}" font-family="Plex" font-size="13" letter-spacing="2.5" fill="#556892">${N[i][1]}</text>`}</g>`;
+    if(shapes)s+=`<text x="${tx}" y="${ty}" text-anchor="${ax}" font-size="26" font-weight="500" fill="#556892">${N[i][0]}</text>`});
+  return s+'</svg>'}
+function chartSVG(){const X=c=>120+(Math.log10(c)-Math.log10(.4))/2*1120,Y=v=>460-(v-25)/45*420;
+  const D=[['Claude Fable 5.2',26.5,65,'end',-18,-14,1],['GPT-6.2',4.0,62,'end',-16,-12,1],['Gemini 4',6.4,62,'start',16,-12,1],['Kimi K3.1',3.7,47,'end',-16,-6,0],['Qwen4',3.3,43,'end',-16,20,0],['GLM-5.4',5.1,42,'start',16,12,0],['DeepSeek V4.1',.6,32,'start',18,6,0]];
+  let s=`<svg width="1300" height="520">`;
+  [30,40,50,60,70].forEach(v=>s+=`<line x1="120" x2="1240" y1="${Y(v)}" y2="${Y(v)}" stroke="#D0D4DD"/><text x="104" y="${Y(v)+5}" text-anchor="end" font-family="Plex" font-size="13" fill="#98A3BB">${v}</text>`);
+  [[.5,'$0,5'],[1,'$1'],[5,'$5'],[10,'$10'],[30,'$30']].forEach(([c,t])=>s+=`<text x="${X(c)}" y="490" text-anchor="middle" font-family="Plex" font-size="13" fill="#98A3BB">${t}</text>`);
+  s+=`<text x="1240" y="514" text-anchor="end" font-family="Plex" font-size="12" letter-spacing="2" fill="#556892">BIAYA MENJALANKAN TES →</text><text x="120" y="26" font-family="Plex" font-size="12" letter-spacing="2" fill="#556892">↑ SKOR KECERDASAN</text>`;
+  D.forEach(([n,c,v,an,dx,dy,top],i)=>s+=`<g class="ann" style="transition-delay:${1.1+i*.18}s"><circle cx="${X(c)}" cy="${Y(v)}" r="${top?13:10}" fill="${top?'#112D69':'#F2F2F2'}" stroke="${top?'#112D69':'#2C4592'}" stroke-width="3"/><text x="${X(c)+dx}" y="${Y(v)+dy}" text-anchor="${an}" font-size="${top?24:20}" font-weight="500" fill="${top?'#112D69':'#3E5484'}">${n}</text></g>`);
+  s+=`<g class="ann" style="transition-delay:3s"><line x1="${X(4)}" x2="${X(26.5)}" y1="${Y(69)}" y2="${Y(69)}" stroke="#2C4592" stroke-width="2"/><line x1="${X(4)}" x2="${X(4)}" y1="${Y(69)}" y2="${Y(67)}" stroke="#2C4592" stroke-width="2"/><line x1="${X(26.5)}" x2="${X(26.5)}" y1="${Y(69)}" y2="${Y(67)}" stroke="#2C4592" stroke-width="2"/>
+   <text x="${(X(4)+X(26.5))/2}" y="${Y(69)-14}" text-anchor="middle" font-family="News" font-style="italic" font-size="30" fill="#2C4592">selisih 3 poin, harga 6×</text></g>
+   <g class="ann" style="transition-delay:3.6s"><text x="${X(.6)+18}" y="${Y(32)+34}" font-family="News" font-style="italic" font-size="26" fill="#2C4592">40× lebih murah dari Claude</text></g>`;
+  return s+'</svg>'}
+const BUF=`<svg class="buf" width="620" height="270" viewBox="0 0 620 270">
+ <line class="gr" x1="0" y1="250" x2="620" y2="250"/>
+ <path class="dr" pathLength="1" style="transition-delay:1.1s" d="M232 128 Q246 84 330 82 Q420 80 456 104 Q472 120 470 150 Q466 172 452 180 L250 182 Q226 168 232 128 Z"/>
+ <path class="dr" pathLength="1" style="transition-delay:1.3s" d="M456 104 Q490 98 512 118 Q528 136 530 160 Q528 178 512 180 Q500 178 494 160 Q488 148 470 146"/>
+ <path class="dr" pathLength="1" style="transition-delay:1.5s" d="M498 106 Q478 70 430 70 Q402 72 392 88 M506 108 Q538 72 576 82 Q598 90 600 110"/>
+ <path class="dr" pathLength="1" style="transition-delay:1.6s" d="M262 182 L258 248 M290 182 L294 248 M420 182 L414 248 M446 180 L452 248 M234 132 Q214 156 218 196"/>
+ <path class="dr pl" pathLength="1" style="transition-delay:2.2s" d="M462 92 L476 132 M236 150 L120 176 M120 176 L60 252 L110 252 M120 176 L92 116 L70 108"/>
+</svg>`;
+const Z={
+ hands:`<div class="in"><div class="k">02 — Mengerjakan</div><div class="big">Dulu kamu bertanya,<br>AI menjawab.</div><div class="big" style="margin-top:10px">Sekarang kamu memberi tujuan,<br><em>AI mengerjakan.</em></div></div>`,
+ lean:`<div class="in"><div class="k">20.11.2026 · Lean</div><div class="big"><b style="font-weight:600">17 juta</b> baris.</div><div class="s">Panjang buktinya. Setiap langkahnya diperiksa komputer, dan dinyatakan benar. Bukan lagi menjawab soal yang sudah ada jawabannya, tapi <em>menemukan</em> yang belum pernah ada.</div><div class="s" style="font:400 13px Plex;letter-spacing:.06em;color:var(--dim)">Status per Desember 2026</div></div>`,
+ dua:`<div class="in"><div class="k">Dari menjawab sampai menemukan</div><div class="big">Dua hal <em>berubah.</em></div>
+   <div class="two"><div><div class="n">01</div><h4>Otaknya makin pinter.</h4><div class="tag">Model</div><p>Makin paham soal, makin jago mikir. Dari ngobrol sampai juara olimpiade.</p></div>
+   <div><div class="n">02</div><h4>Dia <em>dikasih tangan.</em></h4><div class="tag">Harness</div><p>Bisa baca file, jalanin perintah, lihat hasilnya, terus coba lagi kalau salah.</p></div></div></div>`,
+ proof:`<div class="in"><div class="k">Buktinya · SWE-bench Verified, 500 bug</div><div class="big" style="font-size:84px">Model yang sama. Harness beda.</div>
+   <div class="vs"><div class="c"><div class="v" style="color:var(--dim)">168</div><div class="l">bug beres · harness A</div></div><div class="x">vs</div>
+   <div class="c"><div class="v" style="color:var(--ai)">317</div><div class="l">bug beres · harness B</div></div></div>
+   <div class="s">Otaknya sama, Claude 3.5 Sonnet. Tangannya beda, hasilnya <em>hampir dua kali lipat.</em><br><span style="font:400 13px Plex;letter-spacing:.06em;color:var(--dim)">Sumber: Liu dkk., Coding Agents Have Converged, arXiv 2609.17394, Sep 2026</span></div></div>`,
+ def:`<div class="defs"><div class="in"><div class="k" style="margin-bottom:30px">Membangun pemahaman</div>
+   <div class="row"><div class="t">Model <span>=</span> otak.</div><p>Yang mikir dan nulis. Di workshop ini, dipilih panitia.</p></div>
+   <div class="row"><div class="t">Harness <span>=</span> tangan + meja kerja.</div><p>Baca file, jalanin perintah, lihat hasil, coba lagi.</p></div>
+   <div class="row all"><div class="t">Coding agent <span>=</span> otak + tangan,<br>kerja dalam <em>loop.</em></div></div></div>${LOOP}</div>`,
+ close:`<div class="in" style="text-align:center;align-items:center"><div class="big" style="font-size:120px">Otaknya dipilih panitia.</div>
+   <div class="big" style="font-size:120px;margin-top:6px"><em>Tangannya kamu yang pegang.</em></div>
+   <div class="s" style="margin:60px auto 0;font:500 16px Plex;letter-spacing:.3em;color:var(--mute);text-transform:uppercase">Yuk lihat tangannya kerja &nbsp;→</div></div>`,
+};
+Object.assign(Z,{
+ m0:`<div class="in"><div class="k">Bagian 2 · Peta</div><div class="big">Model <em>&amp;</em><br>harness.</div><div class="s">Dua bagian di balik setiap AI yang bekerja. Kita lihat satu per satu.</div></div>`,
+ m1:`<div class="in"><div class="k">01 · Model</div><div class="big">Otaknya.</div><div class="s">Yang membaca, berpikir, dan menulis. Tapi otak juga ada macam-macam.</div></div>`,
+ m2:`<div class="in"><div class="k">Multimodal</div><div class="mvis">${mmSVG()}</div><div class="big" style="font-size:80px">Membaca, melihat, <em>mendengar.</em></div></div>`,
+ m3:`<div class="in"><div class="k">Kecerdasan</div><div class="mvis" style="margin:30px 0 0">${triSVG(0)}</div><div class="s" style="margin-top:6px">Pintar itu bukan satu angka.</div></div>`,
+ m4:`<div class="in"><div class="k">Kecerdasan</div><div class="mvis" style="margin:26px 0 0">${triSVG(1)}</div><div class="big" style="font-size:68px;margin-top:8px">Tidak ada yang paling pintar.<br>Ada yang <em>paling cocok.</em></div></div>`,
+ m5:`<div class="in"><div class="k">Price · Peta model</div><div class="mvis" style="margin:26px 0 0">${chartSVG()}</div><div class="big" style="font-size:72px;margin-top:10px">Bedanya tipis, <em>harganya jauh.</em></div><div class="sm">Artificial Analysis Intelligence Index · dicek 6 Desember 2026 · harga = biaya menjalankan seluruh tes</div></div>`,
+ m6:`<div class="in"><div class="k">Context window</div><div class="mvis"><div class="ctx"><div><div class="sq" style="width:22px;height:22px"></div><div class="cl">2022 · ChatGPT<br><b>4 ribu</b> token<br>± 6 halaman</div></div><div><div class="sq big" style="width:348px;height:348px"></div><div class="cl">2026<br><b>1 juta</b> token<br>± 1.500 halaman</div></div></div></div><div class="big" style="font-size:72px"><b style="font-weight:600">250×</b> lebih banyak <em>sekaligus.</em></div></div>`,
+ m7:`<div class="in"><div class="k">Knowledge cutoff</div><div class="mvis" style="margin-top:80px"><div class="cal">${['JAN','FEB','MAR','APR','MEI','JUN','JUL','AGU'].map(m=>`<i class="f">${m}</i>`).join('')}<div class="cut"><span>batas pengetahuan</span></div>${[1,2,3,4].map(()=>'<i class="e">?</i>').join('')}</div></div><div class="big" style="font-size:80px">Setelah tanggal ini,<br><em>ia tidak tahu.</em></div></div>`,
+ m8:`<div class="in"><div class="k">Model saja</div><div class="big">Sendirian,<br>ia hanya bisa <em>menjawab.</em></div><div class="s">Ingatannya terbatas. Pengetahuannya berhenti di satu tanggal. Ia tidak bisa menyentuh apa pun.</div></div>`,
+ h1:`<div class="in"><div class="k">02 · Harness</div><div class="mvis" style="margin:26px 0 6px">${BUF}</div><div class="big">Tenaganya ada.<br>Pasang <em>bajaknya.</em></div><div class="s">Kerbau kuat, tapi sawah baru terbajak kalau ada kuk, tali, dan bajak. Harness adalah semua yang dipasang di sekeliling model, supaya tenaganya jadi kerja.</div></div>`,
+ h2:`<div class="in"><div class="k">01 · Tools</div><div class="big">Mencari, membuka file, <em>menjalankan.</em></div><div class="s">Pengetahuannya berhenti di satu tanggal? Sekarang ia bisa mencari sendiri.</div><div class="vb"><span>jadi bisa</span>mengerjakan</div></div>`,
+ h3:`<div class="in"><div class="k">02 · Memory</div><div class="big">Dicatat di luar, <em>dibuka lagi.</em></div><div class="s">Mejanya penuh? Catatan disimpan di luar kepala, diambil lagi saat perlu.</div></div>`,
+ h4:`<div class="in"><div class="k">03 · Loop</div><div class="big">Coba, cek, <em>ulangi.</em></div><div class="s">Tidak berhenti saat jawabannya selesai ditulis. Berhenti saat tujuannya tercapai.</div><div class="vb"><span>jadi bisa</span>mencapai tujuan</div></div>`,
+ h5:`<div class="in"><div class="k">04 · Rules</div><div class="big">Boleh apa, <em>tidak boleh apa.</em></div><div class="s">Pagar sawahnya. Membajak punya kita, bukan punya tetangga. Bagian ini yang kamu pegang.</div></div>`,
+ h7:`<div class="in"><div class="k">Dari menjawab sampai menemukan</div><div class="big">Semua menyala,<br>ia <em>menemukan.</em></div><div class="s">Model yang kuat, diberi tangan, ingatan, loop, dan aturan, lalu dibiarkan bekerja lama. Begitulah soal 167 tahun itu terpecahkan.</div></div>`,
+});
+Z.proof=`<div class="in"><div class="k">Buktinya · SWE-bench Verified, 500 bug</div><div class="big" style="font-size:84px">Model sama. Harness beda.</div>
+   <div class="vs"><div class="c"><div class="v" style="color:var(--dim)">168</div><div class="l">bug beres · harness terlemah</div></div><div class="x">vs</div>
+   <div class="c"><div class="v" style="color:var(--ai)">317</div><div class="l">bug beres · harness terkuat</div></div></div>
+   <div class="s">Otaknya sama, Claude 3.5 Sonnet, dipasang di sembilan harness berbeda. Selisihnya <em>hampir dua kali lipat.</em><br><span style="font:400 13px Plex;letter-spacing:.06em;color:var(--dim)">Sumber: Liu dkk., Coding Agents Have Converged, arXiv 2609.17394, Sep 2026</span></div></div>`;
+
+
+// ---------- route: pasang OpenCode (procedural transit line) ----------
+const TY=700;
+// id,x,y,num,name,sub,labelBelow
+const RS=[['r1',2420,TY,'01','Unduh','opencode.ai'],['r2',2640,TY,'02','Pasang & buka',''],['r3',2860,TY,'03','Pilih folder','Add project'],
+ ['r4',3080,TY,'04','Sesi baru','New session'],['rf',3380,TY,'05','Gratis','Big Pickle · tanpa akun'],['rs',3380,540,'05','Langganan','ChatGPT · Copilot'],
+ ['rk',3380,860,'05','API key','bayar sesuai pakai',1],['r6',3680,TY,'06','Pesan pertama',''],['r7',3900,TY,'07','Plan atau Build',''],
+ ['r8',4120,TY,'08','/undo','batalkan'],['r9',4340,TY,'09','/init','AGENTS.md']];
+const RT=[['Loop','bekerja sampai beres'],['Tools','menulis, menjalankan file'],['Memory','sesi & AGENTS.md'],['Rules','AGENTS.md · mode Plan']];
+function routeSVG(){
+  let s=`<svg id="rt" width="1920" height="1080" style="position:absolute;left:0;top:0;overflow:visible">`;
+  s+=`<g class="t0"><text class="rk0" x="2180" y="960">PASANG OPENCODE</text><text class="rt0" x="2172" y="1060">Jalur pasang OpenCode</text><text class="rs0" x="2180" y="1120">Sembilan stasiun. Satu cabang: pilih modelmu di stasiun 05.</text></g>`;
+  const br=y=>`M3180 ${TY} C3270 ${TY} 3250 ${y} 3330 ${y} H3430 C3510 ${y} 3490 ${TY} 3580 ${TY}`;
+  s+=`<path class="rbl" data-r="rs" d="${br(540)}"/><path class="rbl" data-r="rk" d="${br(860)}"/>`;
+  s+=`<path class="tk" d="M2140 497 V650 Q2140 ${TY} 2190 ${TY} H4480"/>`;
+  // terminal zone
+  const zx=4480,tx=4650,ty=[580,660,740,820];
+  s+=`<rect class="zr" x="${zx}" y="500" width="440" height="400" rx="28"/><text class="zk" x="${zx+30}" y="538">HARNESS KAMU</text>`;
+  ty.forEach((y,i)=>{s+=`<path class="zl" d="M${zx} ${TY} C${zx+80} ${TY} ${tx-90} ${y} ${tx-12} ${y}"/><rect class="tm" x="${tx-12}" y="${y-12}" width="24" height="24" rx="5"/>
+    <text class="tl" x="${tx+26}" y="${y+2}">${RT[i][0]}</text><text class="td" x="${tx+26}" y="${y+24}">${RT[i][1]}</text>`});
+  RS.forEach(([id,x,y,n,l,u,b])=>{const a=b?1:-1;
+    s+=`<g class="rst" data-r="${id}"><circle class="rh" cx="${x}" cy="${y}" r="30"/><circle class="rc" cx="${x}" cy="${y}" r="15"/>`;
+    if(b)s+=`<text class="rl" x="${x}" y="${y+56}">${l}</text><text class="rn" x="${x}" y="${y+82}">${n}</text>${u?`<text class="ru" x="${x}" y="${y+106}">${u}</text>`:''}`;
+    else s+=`<text class="rn" x="${x}" y="${y-74}">${n}</text><text class="rl" x="${x}" y="${y-40}">${l}</text>${u?`<text class="ru" x="${x}" y="${y+52}">${u}</text>`:''}`;
+    s+='</g>'});
+  return s+'</svg>'}
+Object.assign(VIEW,{rov:[3530,760,.6,960],rb:[3380,700,1.15,560],rz:[4700,700,1.25,560]});
+RS.forEach(([id,x,y])=>VIEW[id]=[x,y,1.45,470]);
+// panel: shot, highlight box (1280×720 px), what to do, if it gets stuck
+const SH='opencode-shots/';
+const RP={
+ r1:{n:'01',t:'Unduh',img:'02-download.png',url:'opencode.ai',hl:[274,505,158,36],d:'Buka <b>opencode.ai</b>, lalu klik <b>Download</b> di bagian Desktop.',f:'Pilih versi yang pas: Windows biasanya x64, Mac M1 ke atas pilih Apple silicon.'},
+ r2:{n:'02',t:'Pasang & buka',img:'03-first-open.png',url:'OpenCode',d:'Jalankan file yang terunduh, lalu buka OpenCode. Layar pertamanya memang masih kosong.',f:'Aplikasinya tidak ketemu? Cari “OpenCode” di menu Start atau Spotlight.'},
+ r3:{n:'03',t:'Pilih folder',img:'04-pick-folder.png',url:'OpenCode · Open project',hl:[862,530,103,30],d:'Klik <b>Add project</b>, lalu pilih folder kerjamu.',f:'Bikin folder khusus dulu, misalnya desa-berdaya. Jangan pilih seluruh disk.'},
+ r4:{n:'04',t:'Sesi baru',img:'05-project-added.png',url:'OpenCode · desa-berdaya',hl:[728,264,124,30],d:'Klik <b>New session</b>. Di sinilah kamu ngobrol dengan agennya.',f:'Salah folder? Klik Add project lagi dan pilih yang benar.'},
+ rf:{n:'05',t:'Model · Gratis',img:'06-new-session.png',url:'OpenCode · Session',hl:[314,402,130,26],d:'Tidak perlu apa-apa. Model gratis <b>Big Pickle</b> sudah terpilih, tanpa akun.',f:'Lambat atau penuh? Klik nama modelnya, pilih model lain yang bertanda Free.'},
+ rs:{n:'05',t:'Model · Langganan',img:'09-connect-openai.png',url:'OpenCode · Connect',hl:[312,138,172,24],d:'Klik <b>Connect to 75+ providers</b> di bawah, pilih OpenAI, lalu <b>Sign in with ChatGPT</b>.',f:'Pakai GitHub Copilot? Pilih GitHub Copilot di daftar yang sama.'},
+ rk:{n:'05',t:'Model · API key',img:'10-api-key.png',url:'OpenCode · Connect',hl:[314,164,652,36],d:'Pilih provider, klik <b>API key</b>, lalu tempel kuncinya.',f:'API key itu seperti PIN ATM. Jangan dikirim ke grup.'},
+ r6:{n:'06',t:'Pesan pertama',img:'12-first-answer.png',url:'OpenCode · desa-berdaya',hl:[464,106,527,43],d:'Tulis permintaanmu pakai bahasa sehari-hari, lalu tekan Enter.',f:'Hasilnya kurang pas? Bilang saja apa yang kurang, seperti ke rekan kerja.'},
+ r7:{n:'07',t:'Plan atau Build',img:'14-build-plan.png',url:'OpenCode · desa-berdaya',hl:[318,596,96,62],d:'<b>Plan</b> untuk berpikir dulu tanpa mengubah file. <b>Build</b> untuk langsung mengerjakan.',f:'Di mode Build, OpenCode mengubah dan menghapus file di folder ini tanpa bertanya dulu.',w:'Perlu tahu'},
+ r8:{n:'08',t:'/undo',img:'15-slash-commands.png',url:'OpenCode · desa-berdaya',hl:[286,474,708,24],d:'Ketik <b>/undo</b> untuk membatalkan langkah terakhir.',f:'Salah sedikit tidak apa-apa. Undo, lalu minta ulang dengan lebih jelas.'},
+ r9:{n:'09',t:'/init',img:'16-init-agents-md.png',url:'OpenCode · desa-berdaya',hl:[288,246,438,26],d:'Ketik <b>/init</b>. OpenCode menulis <b>AGENTS.md</b>, aturan kerja untuk folder ini.',f:'Buka AGENTS.md dan tambahkan aturanmu sendiri. Di sinilah kamu memegang Rules.'},
+};
+const RQ=880/1280;
+function rcHTML(id){
+  if(id=='rb')return `<div class="rk"><span>05</span>Cabang</div><div class="rh2">Pilih satu jalur <em>model.</em></div>`+
+    [['Gratis','Langsung jalan, tanpa akun. Cukup untuk belajar.'],['Langganan','Pakai ChatGPT Plus/Pro atau GitHub Copilot yang sudah kamu bayar.'],['API key','Bayar sesuai pemakaian. Untuk yang mulai serius.']].map(([a,b])=>`<div class="rr"><b>${a}</b><span>${b}</span></div>`).join('');
+  if(id=='rz')return `<div class="rk"><span>Terminal</span>Harness kamu</div><div class="rh2">Harness-nya sekarang <em>milikmu.</em></div>`+
+    [['Loop','Ia bekerja sampai tugasnya beres.'],['Tools','Ia menulis dan menjalankan file di foldermu.'],['Memory','Sesi tersimpan, AGENTS.md dibaca setiap kali.'],['Rules','AGENTS.md dan mode Plan. Kamu yang atur.']].map(([a,b])=>`<div class="rr"><b>${a}</b><span>${b}</span></div>`).join('');
+  const p=RP[id];if(!p)return '';const h=p.hl?`<div class="hl" style="left:${p.hl[0]*RQ-6}px;top:${26+p.hl[1]*RQ-6}px;width:${p.hl[2]*RQ+6}px;height:${p.hl[3]*RQ+6}px"></div>`:'';
+  return `<div class="rk"><span>Stasiun ${p.n}</span>${p.t}</div><div class="rs"><div class="bar"><i></i><i></i><i></i><span>${p.url}</span></div><img src="${SH}${p.img}">${h}</div>
+   <div class="rt">${p.d}</div><div class="rf${p.w?' w':''}"><span>${p.w||'Kalau macet'}</span>${p.f}</div>`}
+function routeSet(k){const id=k.rt;$('rt').classList.toggle('ov',id=='ov');const S=RS.find(r=>r[0]==id);const cx=id=='rz'?1e9:id=='rb'?3180:S?S[1]:-1;
+  document.querySelectorAll('#rt .rst').forEach(g=>{const r=RS.find(q=>q[0]==g.dataset.r);g.classList.toggle('cur',g.dataset.r==id);g.classList.toggle('done',r[2]==TY&&r[1]<cx)});
+  document.querySelectorAll('#rt .rbl').forEach(l=>l.classList.toggle('on',l.dataset.r==id||(id=='rb')));
+  const rc=$('rc');if(id&&(RP[id]||id=='rb'||id=='rz')){rc.innerHTML=rcHTML(id);rc.classList.remove('on');void rc.offsetWidth;rc.classList.add('on')}else rc.classList.remove('on')}
+
+// ---------- beats ----------
+const BEATS=[{k:'open'},...[0,1,2,3].map(i=>({k:'A',i})),{k:'Z',z:'hands'},...[4,5,6,7].map(i=>({k:'A',i})),{k:'Z',z:'lean'},{k:'O'},{k:'M',v:'ov',lit:'',mk:'Peta'},{k:'M',v:'model',lit:'fx f-model',mk:'<span>01</span>Model'},{k:'M',v:'intel',lit:'fx fn',on:['M','intel','intent','creat','reason'],c:'intel',mk:'<span>01</span>Model · Intelligence'},{k:'M',v:'intent',lit:'fx fn',on:['intent'],c:'intent',mk:'<span>01</span>Model · Intent'},{k:'M',v:'reason',lit:'fx fn',on:['reason'],c:'reason',mk:'<span>01</span>Model · Reasoning'},{k:'M',v:'creat',lit:'fx fn',on:['creat'],c:'creat',mk:'<span>01</span>Model · Creativity'},{k:'M',v:'mm',lit:'fx fn',on:['M','mm'],c:'mm',mk:'<span>01</span>Model · Multimodal'},{k:'M',v:'cut',lit:'fx fn',on:['M','cut'],c:'cut',mk:'<span>01</span>Model · Knowledge cutoff'},{k:'M',v:'ctx',lit:'fx fn',on:['M','ctx'],c:'ctx',mk:'<span>01</span>Model · Context window'},{k:'M',v:'price',lit:'fx fn',on:['M','price'],c:'price',mk:'<span>01</span>Model · Price'},{k:'M',v:'models',lit:'fx f-models',mk:'<span>01</span>Model · skor &amp; harga'},{k:'M',v:'harness',lit:'fx f-harness',mk:'<span>02</span>Harness'},{k:'M',v:'loop',lit:'fx fn',on:['H','loop'],c:'loop',mk:'<span>02</span>Harness · Loop'},{k:'M',v:'tools',lit:'fx fn',on:['H','tools'],c:'tools',mk:'<span>02</span>Harness · Tools'},{k:'M',v:'mem',lit:'fx fn',on:['H','mem'],c:'mem',mk:'<span>02</span>Harness · Memory'},{k:'M',v:'rules',lit:'fx fn',on:['H','rules'],c:'rules',mk:'<span>02</span>Harness · Rules'},{k:'M',v:'bridge',lit:'fx f-bridge',mk:'<span>03</span>Batas model, dijawab harness'},{k:'M',v:'proofc',lit:'fx f-proof',c:'proof',mk:'<span>04</span>Model sama, harness beda'},{k:'M',v:'all',lit:'all',mk:'Peta lengkap'},{k:'M',v:'ex',lit:'fx fn',on:['H','ex','cc','cx','ag','gb','oc'],c:'ex',mk:'<span>05</span>Contoh harness'},{k:'M',v:'ex',lit:'fx fn',on:['ex','cc','cx','ag','gb','oc','t3'],c:'t3',mk:'<span>05</span>Contoh harness · T3 Code'},{k:'M',v:'oc',lit:'fx fn',on:['ex','oc'],c:'oc',mk:'<span>05</span>OpenCode'},{k:'M',v:'rov',lit:'fx fn f-route',on:['oc'],rt:'ov'},{k:'M',v:'r1',lit:'fx fn f-route',on:['oc'],rt:'r1'},{k:'M',v:'r2',lit:'fx fn f-route',on:['oc'],rt:'r2'},{k:'M',v:'r3',lit:'fx fn f-route',on:['oc'],rt:'r3'},{k:'M',v:'r4',lit:'fx fn f-route',on:['oc'],rt:'r4'},{k:'M',v:'rb',lit:'fx fn f-route',on:['oc'],rt:'rb'},{k:'M',v:'rf',lit:'fx fn f-route',on:['oc'],rt:'rf'},{k:'M',v:'rs',lit:'fx fn f-route',on:['oc'],rt:'rs'},{k:'M',v:'rk',lit:'fx fn f-route',on:['oc'],rt:'rk'},{k:'M',v:'r6',lit:'fx fn f-route',on:['oc'],rt:'r6'},{k:'M',v:'r7',lit:'fx fn f-route',on:['oc'],rt:'r7'},{k:'M',v:'r8',lit:'fx fn f-route',on:['oc'],rt:'r8'},{k:'M',v:'r9',lit:'fx fn f-route',on:['oc'],rt:'r9'},{k:'M',v:'rz',lit:'fx fn f-route',on:['oc'],rt:'rz'}];
+const NM=['Empat tahun','ChatGPT','GPT-4 · ujian advokat','o1 · berpikir dulu','Computer use','Memberi tujuan','Claude Code','Olimpiade','40 jam','Riemann','17 juta baris','Apa yang berubah?','Peta','Model','Intelligence','Intent','Reasoning','Creativity','Multimodal','Knowledge cutoff','Context window','Price','Skor & harga','Harness','Loop','Tools','Memory','Rules','Batas & jawaban','Model sama, harness beda','Peta lengkap','Contoh harness','T3 Code','OpenCode','Jalur pasang','Unduh','Pasang & buka','Pilih folder','Sesi baru','Pilih model','Gratis','Langganan','API key','Pesan pertama','Plan atau Build','/undo','/init','Harness kamu'];
+const CH=[0,1,1,1,2,2,3,3,3,4,4,5,6,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,9,9,6,10,10,10,11,11,11,11,11,11,11,11,11,11,11,11,11,11], CHT=['Buka','Menjawab','Mengerjakan','Mencapai tujuan','Menemukan','Konvergen','Peta','Model','Harness','Bukti','Contoh','Pasang OpenCode'];
+const st=document.getElementById('st'),$=id=>document.getElementById(id);
+const still=location.search.includes('still');if(still)st.classList.add('still');
+let cur=-1;
+function setBeat(b){
+  b=Math.max(0,Math.min(BEATS.length-1,b));if(b===cur)return;cur=b;const k=BEATS[b];
+  const t=k.k=='A'?MS[k.i].t:k.k=='open'?2022.55:null;
+  if(t!=null){let off=760;if(k.k=='A'){const c=els[k.i].querySelector('.card');off=Math.round((1920-c.scrollWidth)/2)}w.style.transform=`translateX(${off-X(t)}px)`}
+  const tA=k.k=='open'?2022.0:k.k=='A'?t:2026.85;
+  const qa=trunc(METR,tA,Y);curve.style.strokeDashoffset=totA-plen(qa);
+  marks.forEach(([mt,c,s])=>{const on=k.k!='open'&&mt<=tA+1e-3;c.classList.toggle('on',on);s.classList.toggle('on',on)});
+  els.forEach((d,i)=>{const open=k.k=='A'&&k.i===i;d.classList.toggle('open',open);
+    d.classList.toggle('seen',!open&&k.k!='open'&&MS[i].t<=tA+1e-3);if(open)count(d)});
+  const inO=k.k=='O',inZ=k.k=='Z'||k.k=='M',inM=k.k=='M';
+  w.style.opacity=inO||inZ||b==0?0:1;
+  $('hz').classList.toggle('off',inO||inZ||b==0);$('yl').classList.toggle('off',b==0||inO||inZ);$('hd').classList.toggle('off',b==0||inZ||inO);st.classList.toggle('isopen',b==0);
+  $('hero').classList.toggle('on',b==0);
+  ov.classList.toggle('on',inO);ovn.forEach(d=>d.classList.toggle('on',inO));$('ask').classList.toggle('on',inO);
+  const ml=$('mapl');ml.className=inM?'on '+k.lit:'';if(inM){$('cam').style.transform=camT(VIEW[k.v]);$('mk').innerHTML=k.mk;document.querySelectorAll('#cam .pick').forEach(n=>n.classList.remove('pick'));document.querySelectorAll('#cam [data-id]').forEach(e=>e.classList.toggle('lit',!!k.on&&k.on.includes(e.dataset.id)))}const cd=$('card');if(inM&&k.c){cd.innerHTML=cardHTML(CARD[k.c]);cd.classList.remove('on');void cd.offsetWidth;cd.classList.add('on')}else cd.classList.remove('on');
+  routeSet(inM?k:{});
+  const z=$('z');z.className='zoom '+(k.zc||'');
+  if(inZ&&k.z){z.innerHTML=Z[k.z];z.classList.remove('on');void z.offsetWidth;requestAnimationFrame(()=>z.classList.add('on'))}else z.classList.remove('on');
+  $('pg').style.width=(b/(BEATS.length-1)*100)+'%';
+}
+function count(d){const n=d.querySelector('.num');if(!n)return;const to=+n.dataset.n,dec=+n.dataset.d,u=n.querySelector('small').outerHTML;
+  if(still){n.innerHTML=fmt(to,dec)+u;return}
+  n.innerHTML=fmt(0,dec)+u;const t0=performance.now()+2800;
+  const f=now=>{const p=Math.min(1,Math.max(0,(now-t0)/1300)),e=1-Math.pow(1-p,3);n.innerHTML=fmt(to*e,dec)+u;if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+document.getElementById('cam').innerHTML=mapSVG()+routeSVG();document.getElementById('cam').addEventListener('click',e=>{const n=e.target.closest('.kn');if(!n)return;e.stopPropagation();n.classList.toggle('pick')});
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform=`translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`}
+addEventListener('resize',fit);fit();
+
+// ---------- navigation ----------
+const dots=$('dots'),tip=$('tip');
+BEATS.forEach((_,i)=>{const d=document.createElement('i');const first=i==0||CH[i]!=CH[i-1];d.dataset.c=(first?'c':'')+(first&&i?' gap':'');
+  d.addEventListener('click',e=>{e.stopPropagation();go(i)});
+  d.addEventListener('mouseenter',()=>{tip.innerHTML=`<b>${CHT[CH[i]]}</b>${NM[i]}`;tip.style.opacity=1});
+  d.addEventListener('mouseleave',()=>tip.style.opacity=0);dots.appendChild(d)});
+dots.addEventListener('click',e=>e.stopPropagation());
+let ci=0;
+function go(i){i=Math.max(0,Math.min(BEATS.length-1,i));ci=i;setBeat(i);
+  $('hud').innerHTML=`<span>${NM[i]}</span> &nbsp;·&nbsp; ${i} / ${BEATS.length-1}`;
+  [...dots.children].forEach((d,k)=>d.className=d.dataset.c+(k==i?' a':k<i?' dn':''))}
+let lock=0;
+addEventListener('wheel',e=>{const n=performance.now();if(n<lock)return;lock=n+900;go(ci+(e.deltaY>0?1:-1))},{passive:true});
+addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key))go(ci+1);if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key))go(ci-1);if(e.key=='0'||e.key=='Escape')go(0)});
+addEventListener('click',e=>go(ci+(e.clientX<innerWidth/4?-1:1)));
+let tx0=null;addEventListener('touchstart',e=>tx0=e.touches[0].clientX,{passive:true});
+addEventListener('touchend',e=>{if(tx0==null)return;const dx=e.changedTouches[0].clientX-tx0;if(Math.abs(dx)>40){e.preventDefault();go(ci+(dx<0?1:-1))}tx0=null});
+const q=+(location.search.match(/step=(\d+)/)||[])[1]||0;
+if(still)w.style.transition='none';
+go(q);
+})();
+</script></body></html>

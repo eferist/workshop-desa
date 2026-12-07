@@ -1,0 +1,282 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Diskusi dulu, baru kerja · DF Labs</title>
+<style>
+@font-face{font-family:Sch;src:url(../harness/fonts/Schibsted.ttf);font-weight:400 900}
+@font-face{font-family:News;src:url(../harness/fonts/Newsreader-Italic.ttf);font-style:italic;font-weight:200 800}
+@font-face{font-family:Plex;src:url(../harness/fonts/PlexMono.ttf);font-weight:400}
+@font-face{font-family:Plex;src:url(../harness/fonts/PlexMono-Medium.ttf);font-weight:500}
+:root{--bg:#F2F2F2;--ink:#112D69;--ai:#2C4592;--mute:#556892;--dim:#98A3BB;--faint:#D0D4DD;--ease:cubic-bezier(.65,0,.3,1)}
+html,body{margin:0;height:100%;background:#EFF1F4;overflow:hidden}
+.tex{position:absolute;inset:0;z-index:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .07 0 0 0 0 .18 0 0 0 0 .41 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E"),radial-gradient(rgba(44,69,146,.20) 1.3px,transparent 1.6px),radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%),linear-gradient(160deg,#F5F5F3 0%,#EEF0F4 100%);background-size:240px 240px,32px 32px,100% 100%,100% 100%;background-position:0 0,16px 16px,0 0,0 0}
+#st{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:var(--bg);overflow:hidden;font-family:Sch,sans-serif;color:var(--ink)}
+em{font-family:News;font-style:italic;font-weight:400;letter-spacing:-.01em;color:var(--ai)}
+.hdr{position:absolute;left:64px;right:64px;top:46px;display:flex;justify-content:space-between;z-index:9;font:400 14px Plex,monospace;letter-spacing:.16em;color:var(--mute);text-transform:uppercase;transition:opacity 1s}
+.hdr b{color:var(--ai);font-weight:500}
+.prog{position:absolute;left:0;bottom:0;height:4px;background:var(--ai);z-index:22;transition:width .8s var(--ease)}
+/* hero */
+.hero{position:absolute;inset:0;z-index:12;opacity:0;transition:opacity 1s var(--ease);pointer-events:none;background:radial-gradient(ellipse 70% 70% at 50% 45%,rgba(242,242,242,.96) 55%,rgba(242,242,242,.6) 100%)}
+.hero.on{opacity:1}
+.hero .top{position:absolute;left:96px;right:96px;top:70px;display:flex;justify-content:space-between;align-items:center}
+.hero .top img{height:34px}
+.hero .top span{font:400 14px Plex;letter-spacing:.3em;color:var(--mute)}
+.hero .q{position:absolute;left:0;right:0;top:300px;text-align:center}
+.hero .q .k{font:500 15px Plex;letter-spacing:.36em;color:var(--ai)}
+.hero .q .t{font:500 132px/1 Sch;letter-spacing:-.05em;margin-top:30px}
+.hero .q .s{font:400 32px/1.4 Sch;color:var(--mute);margin:48px auto 0;max-width:1100px}
+/* map */
+#cam{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;transition:transform 1.6s var(--ease),opacity 1s;z-index:2}
+#cam svg{position:absolute;left:0;top:0;overflow:visible}
+#cam text{paint-order:stroke;stroke:#F2F2F2;stroke-width:7px;stroke-linejoin:round}
+.e{transition:opacity .9s var(--ease)}
+#cam.fx .e{opacity:.13}#cam.fx .e.lit{opacity:1}
+.ln{fill:none;stroke:var(--ink);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.lt{fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round}
+.lb{fill:none;stroke:var(--ai);stroke-width:4;stroke-dasharray:3 14;stroke-linecap:round}
+.zr{fill:rgba(255,255,255,.35);stroke:var(--ai);stroke-width:2;stroke-dasharray:6 9}
+.zk{font:500 16px Plex;letter-spacing:.28em;fill:var(--ai)}
+.zs{font:400 16px Plex;letter-spacing:.14em;fill:var(--dim)}
+.sc{fill:#F2F2F2;stroke:var(--ink);stroke-width:5;transition:fill .5s,stroke .5s}
+.cur .sc{fill:var(--ai);stroke:var(--ai)}
+.sh{fill:none;stroke:var(--ai);stroke-width:2;opacity:0;transition:opacity .5s}.cur .sh{opacity:.45}
+.sn{font:500 13px Plex;letter-spacing:.22em;fill:var(--dim)}
+.sl{font:500 27px Sch;fill:var(--ink);letter-spacing:-.015em}
+.cur .sl{fill:var(--ai)}
+.su{font:400 17px Sch;fill:var(--mute)}
+.ar{fill:var(--ink)}
+.ct{font:500 30px Sch;fill:var(--ai);text-anchor:middle;letter-spacing:-.02em}
+.cs{font:400 17px Sch;fill:var(--mute);text-anchor:middle}
+.lbl{font:italic 400 34px News;fill:var(--ai)}
+/* panel */
+#pn{position:absolute;z-index:5;opacity:0;transform:translateY(14px);transition:opacity .8s var(--ease),transform .8s var(--ease);pointer-events:none}
+#pn::before{content:'';position:absolute;left:-140px;right:-140px;top:-120px;bottom:-120px;z-index:-1;background:radial-gradient(ellipse 60% 60% at 50% 50%,rgba(242,242,242,.97) 62%,rgba(242,242,242,0) 100%)}
+#pn.on{opacity:1;transform:none;transition-delay:.6s}
+#pn .k{font:500 15px Plex;letter-spacing:.28em;color:var(--ai);text-transform:uppercase}
+#pn .k span{color:var(--dim);margin-right:14px}
+#pn .h{font:500 60px/1.08 Sch;letter-spacing:-.04em;margin-top:22px}
+#pn .b{font:400 27px/1.5 Sch;color:var(--mute);margin-top:26px}
+#pn .b+.b{margin-top:16px}
+#pn .rr{display:grid;grid-template-columns:190px 1fr;gap:26px;border-top:1px solid var(--faint);padding:20px 0}
+#pn .rws{margin-top:34px}
+#pn .rr:last-child{border-bottom:1px solid var(--faint)}
+#pn .rr b{font:500 27px/1.3 Sch;letter-spacing:-.02em}
+#pn .rr span{font:400 23px/1.45 Sch;color:var(--mute)}
+#pn .ex{margin-top:32px;padding:24px 28px;background:#fff;box-shadow:0 0 0 1px var(--faint)}
+#pn .ex i{display:block;font:500 13px Plex;font-style:normal;letter-spacing:.24em;text-transform:uppercase;color:var(--ai);margin-bottom:10px}
+#pn .ex p{margin:0;font:400 25px/1.45 Sch;color:var(--ink)}
+#pn .ck{margin-top:22px;font:400 22px/1.5 Sch;color:var(--mute)}
+#pn .ck i{font:500 13px Plex;font-style:normal;letter-spacing:.24em;text-transform:uppercase;color:var(--dim);margin-right:12px}
+.chat{margin-top:30px;display:flex;flex-direction:column;gap:16px}
+.bu{align-self:flex-end;max-width:620px;background:var(--ink);color:#fff;font:400 26px/1.4 Sch;padding:18px 24px;border-radius:22px 22px 4px 22px}
+.ba{align-self:flex-start;max-width:680px;background:#fff;box-shadow:0 0 0 1px var(--faint);font:400 24px/1.45 Sch;padding:18px 24px;border-radius:22px 22px 22px 4px}
+.ba s{color:var(--dim)}
+.doc{margin-top:30px;background:#fff;box-shadow:0 0 0 1px var(--faint),0 22px 50px rgba(17,45,105,.12);padding:26px 32px}
+.doc .fn{font:500 15px Plex;letter-spacing:.1em;color:var(--dim);margin-bottom:14px}
+.doc .dh{font:500 15px Plex;letter-spacing:.2em;color:var(--ai);text-transform:uppercase;margin-top:16px}
+.doc .dl{font:400 22px/1.4 Sch;color:var(--ink);margin-top:4px}
+.src{margin-top:22px;font:400 15px/1.5 Plex;letter-spacing:.04em;color:var(--dim)}
+.vz{display:block;margin-top:34px;overflow:visible}
+.vz text{paint-order:normal;stroke:none}
+.pk{font:500 15px Plex;letter-spacing:.24em;fill:#2C4592}.pr{font:500 14px Plex;letter-spacing:.24em;fill:#98A3BB}
+.pm{font:500 27px Sch;fill:#112D69;letter-spacing:-.015em}.ps{font:400 19px Sch;fill:#556892}
+.lad{position:relative;margin-top:30px;padding-right:110px}
+.zt{font:500 14px Plex;letter-spacing:.24em;color:var(--ai);margin:14px 0 8px}.zt span{color:var(--dim);letter-spacing:.06em}.zt.lo{margin-top:22px}
+.rg{display:flex;align-items:baseline;gap:16px;padding:12px 18px;border-top:1px solid var(--faint);background:#fff}
+.rg.hi{background:rgba(44,69,146,.07)}
+.rg i{font:500 14px Plex;font-style:normal;color:var(--dim);width:14px}.rg b{font:500 25px Sch;letter-spacing:-.02em;width:130px;flex:none}.rg span{font:400 20px Sch;color:var(--mute)}
+.arw{position:absolute;right:0;top:40px;bottom:0;width:80px;border-left:3px solid var(--ai);padding-left:16px;font:italic 400 24px/1.2 News;color:var(--ai)}
+.arw::before{content:'';position:absolute;left:-11px;top:-6px;border:9px solid transparent;border-bottom:14px solid var(--ai);border-top:0}
+.stt{display:flex;gap:40px;margin-top:30px}.stt div{flex:1;border-top:3px solid var(--ai);padding-top:16px}
+.stt b{display:block;font:500 72px/1 Sch;letter-spacing:-.04em;color:var(--ink)}.stt b small{font-size:28px;letter-spacing:0}
+.stt span{display:block;margin-top:10px;font:400 21px/1.4 Sch;color:var(--mute)}
+.cv{margin-top:34px}.cr{display:grid;grid-template-columns:200px 1fr 1fr 1fr;gap:14px;align-items:center;padding:16px 0;border-top:1px solid var(--faint)}
+.cr.hd{border:0;padding-bottom:6px}.cr.hd span{font:500 14px Plex;letter-spacing:.24em;color:var(--ai)}
+.cr b{display:block;font:500 25px Sch;letter-spacing:-.02em}.cr small{font:400 15px Plex;color:var(--dim)}
+.cr code.nil{background:none;box-shadow:none;border:2px dashed var(--faint);align-self:stretch}
+.cr code{font:400 17px/1.35 Plex;color:var(--ink);background:#fff;box-shadow:0 0 0 1px var(--faint);padding:8px 10px}
+/* nav */
+#dots{position:fixed;right:3.2vw;bottom:3.6vh;display:flex;align-items:center;z-index:40}
+#dots i{box-sizing:content-box;width:6px;height:6px;border-radius:50%;padding:7px 3.5px;background-clip:content-box;background-color:var(--faint);cursor:pointer;transition:transform .2s}
+#dots i:hover{background-color:var(--ink);transform:scale(1.6)}
+#dots i.c{width:9px;height:9px}
+#dots i.gap{margin-left:14px}
+#dots i.dn{background-color:var(--dim)}
+#dots i.a{background-color:var(--ink)}
+#tip{position:fixed;right:3.2vw;bottom:calc(3.6vh + 30px);z-index:41;font:500 12px Plex;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);background:#fff;border:1px solid var(--faint);padding:7px 12px;white-space:nowrap;opacity:0;transition:opacity .15s;pointer-events:none}
+#tip b{font-weight:500;color:var(--dim);margin-right:10px}
+.still *{transition:none!important;animation:none!important}
+</style></head><body>
+<div id="st">
+ <div class="tex"></div>
+ <div class="hdr" id="hd"><span>Sesi 2 &nbsp;·&nbsp; Kerja bareng agent</span><span id="hr"></span></div>
+ <div id="cam"></div>
+ <div id="pn"></div>
+ <div class="hero" id="hero">
+  <div class="top"><img src="../harness/assets/df-logo.png" alt="DF Labs"><span>WORKSHOP GOTONG ROYONG DESA BERDAYA · SESI 2</span></div>
+  <div class="q"><div class="k">KERJA BARENG AGENT</div><div class="t">Diskusi dulu,<br><em>baru kerja.</em></div>
+  <div class="s">Supaya AI mengerjakan apa yang kamu maksud, bukan apa yang ia tebak.</div></div>
+ </div>
+ <div class="prog" id="pg"></div>
+</div>
+<div id="dots"></div><div id="tip"></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+// ---------- map ----------
+const Y0=560;
+const ST={tugas:[640,Y0,'01','Kenali tugas','kaku atau eksploratif?'],model:[900,Y0,'02','Kenali model','kaku atau kreatif?'],
+ L1:[1140,Y0,'LAPIS 1','Gambaran besar','kenapa, untuk siapa'],L2:[1320,700,'LAPIS 2','Konsep','bentuknya apa'],
+ L3:[1500,840,'LAPIS 3','Operasional','siapa, kapan'],L4:[1680,980,'LAPIS 4','Detail','persisnya apa'],
+ jal:[2560,420,'','Jalankan',''],cek:[2760,620,'','Cek',''],per:[2560,820,'','Perbaiki','']};
+function mapSVG(){
+ let s='<svg width="1920" height="1080">';
+ // zones
+ s+='<g class="e" data-id="zd"><rect class="zr" x="1060" y="380" width="760" height="720" rx="30"/><text class="zk" x="1092" y="424">03 · DISKUSI</text><text class="zs" x="1092" y="452">mode Plan</text></g>';
+ s+='<g class="e" data-id="ze"><rect class="zr" x="2220" y="300" width="700" height="640" rx="30"/><text class="zk" x="2252" y="344">05 · EKSEKUSI</text><text class="zs" x="2252" y="372">mode Build · sesi baru</text></g>';
+ // lines
+ s+='<path class="ln e" data-id="t1" d="M380 '+Y0+' H640"/>';
+ s+='<path class="ln e" data-id="t2" d="M640 '+Y0+' H900"/>';
+ s+='<path class="ln e" data-id="t3" d="M900 '+Y0+' H1140"/>';
+ s+='<path class="ln e" data-id="stairs" d="M1140 '+Y0+' H1230 Q1260 '+Y0+' 1260 590 V670 Q1260 700 1290 700 H1410 Q1440 700 1440 730 V810 Q1440 840 1470 840 H1590 Q1620 840 1620 870 V950 Q1620 980 1650 980 H1680"/>';
+ s+='<path class="ln e" data-id="t4" d="M1680 980 H1930"/>';
+ s+='<path class="ln e" data-id="bridge" d="M2010 980 H2060 C2200 980 2180 620 2320 620 H2360"/>';
+ s+='<g class="e" data-id="bridge2"><text class="lbl" x="2072" y="820">sesi baru</text></g>';
+ s+='<path class="ln e" data-id="kecil" d="M640 '+Y0+' C640 380 700 230 860 230 H2400 C2500 230 2560 300 2560 405"/>';
+ s+='<g class="e" data-id="kecil2"><text class="lbl" x="1300" y="210">tugas prosedural: langsung kerjakan</text></g>';
+ // loop
+ s+='<g class="e" data-id="loop"><circle class="ln" cx="2560" cy="620" r="200"/>';
+ [[45,'2701,479'],[135,'2701,761'],[225,'2419,761']].forEach(([a,p])=>{s+='<path class="ar" transform="translate('+p+') rotate('+(a+90)+')" d="M-14 -11 L10 0 L-14 11 Z"/>'});
+ s+='</g>';
+ s+='<g class="e" data-id="ctx"><text class="ct" x="2560" y="612">Konteks</text><text class="cs" x="2560" y="642">folder · AGENTS.md · file</text><text class="sn" x="2560" y="582" text-anchor="middle">06</text></g>';
+ // back path
+ s+='<path class="lb e" data-id="back" d="M2560 840 V1170 H1320 V720"/>';
+ s+='<g class="e" data-id="back2"><text class="lbl" x="1700" y="1150">salah arah? kembali ke diskusi</text></g>';
+ // start node
+ s+='<g class="e" data-id="start"><rect x="330" y="'+(Y0-40)+'" width="80" height="80" rx="18" fill="#fff" stroke="#112D69" stroke-width="5"/><text class="sn" x="370" y="'+(Y0-66)+'" text-anchor="middle">MULAI</text><text class="sl" x="370" y="'+(Y0+86)+'" text-anchor="middle">Permintaan</text><text x="370" y="'+(Y0+12)+'" text-anchor="middle" font-family="News" font-style="italic" font-size="38" fill="#2C4592">“…”</text></g>';
+ // spek doc
+ s+='<g class="e" data-id="spek"><rect x="1930" y="925" width="80" height="104" rx="6" fill="#fff" stroke="#112D69" stroke-width="5"/>';
+ [952,972,992,1008].forEach((y,i)=>s+='<line x1="1946" x2="'+(i==3?1978:1994)+'" y1="'+y+'" y2="'+y+'" stroke="#98A3BB" stroke-width="4" stroke-linecap="round"/>');
+ s+='<text class="sl" x="1970" y="1072" text-anchor="middle">Spek</text><text class="sn" x="1970" y="900" text-anchor="middle">HASIL DISKUSI</text></g>';
+ // stations
+ for(const id in ST){const [x,y,n,l,u]=ST[id];const loop=['jal','cek','per'].includes(id);
+  s+='<g class="e st" data-id="'+id+'"><circle class="sh" cx="'+x+'" cy="'+y+'" r="32"/><circle class="sc" cx="'+x+'" cy="'+y+'" r="16"/>';
+  if(loop){const dx=id=='cek'?44:id=='jal'?44:44,ty=id=='jal'?y-34:id=='per'?y+52:y+10;
+   s+='<text class="sl" x="'+(id=='cek'?x+40:x)+'" y="'+ty+'" text-anchor="'+(id=='cek'?'start':'middle')+'">'+l+'</text>'}
+  else if(id[0]=='L'){s+='<text class="sn" x="'+(x+36)+'" y="'+(y-40)+'">'+n+'</text><text class="sl" x="'+(x+36)+'" y="'+(y-12)+'">'+l+'</text>'}
+  else{s+='<text class="sn" x="'+x+'" y="'+(y-74)+'" text-anchor="middle">'+n+'</text><text class="sl" x="'+x+'" y="'+(y-40)+'" text-anchor="middle">'+l+'</text><text class="su" x="'+x+'" y="'+(y+54)+'" text-anchor="middle">'+u+'</text>'}
+  s+='</g>'}
+ return s+'</svg>'}
+$('cam').innerHTML=mapSVG();
+const camT=([cx,cy,s,sx])=>'translate('+(sx-cx*s)+'px,'+(540-cy*s)+'px) scale('+s+')';
+
+// ---------- panel ----------
+const R=(a)=>'<div class="rws">'+a.map(([x,y])=>'<div class="rr"><b>'+x+'</b><span>'+y+'</span></div>').join('')+'</div>';
+const EX=(l,t)=>'<div class="ex"><i>'+l+'</i><p>'+t+'</p></div>';
+const K=(n,t)=>'<div class="k">'+(n?'<span>'+n+'</span>':'')+t+'</div>';
+const SRC=t=>'<div class="src">'+t+'</div>';
+const LAY=(n,t,h,c)=>K('Lapis '+n,t)+'<div class="h">'+h+'</div>'+EX('Contoh · aplikasi data warga',c);
+// Bloom ladder
+const BL=[['6','Cipta','rancang program BUMDes'],['5','Evaluasi','pilih proposal yang layak didanai'],['4','Analisis','cari kenapa data warga dobel'],
+ ['3','Terapkan','rekap data warga ke Excel'],['2','Paham','ringkas Perdes jadi satu halaman'],['1','Ingat','cari pasal soal dana desa']];
+const ladder=()=>{let s='<div class="lad"><div class="zt">EKSPLORATIF <span>· berangkat dari tidak tahu</span></div>';
+ BL.forEach(([n,l,x],i)=>{if(i==3)s+='<div class="zt lo">PROSEDURAL <span>· jawabannya sudah ada</span></div>';
+  s+='<div class="rg'+(i<3?' hi':'')+'" style="margin-left:'+((5-i)*34)+'px"><i>'+n+'</i><b>'+l+'</b><span>'+x+'</span></div>'});
+ return s+'<div class="arw">model<br>makin<br>pintar</div></div>'};
+// model spectrum
+const spec=()=>{const D=(x,y,n,s)=>'<circle cx="'+x+'" cy="'+y+'" r="13" fill="#2C4592"/><text x="'+x+'" y="'+(y+48)+'" text-anchor="middle" class="pm">'+n+'</text>'+(s?'<text x="'+x+'" y="'+(y+74)+'" text-anchor="middle" class="ps">'+s+'</text>':'');
+ return '<svg class="vz" width="760" height="330" viewBox="0 0 760 330">'+
+ '<text x="0" y="24" class="pk">← KAKU</text><text x="760" y="24" text-anchor="end" class="pk">KREATIF →</text>'+
+ '<text x="0" y="86" class="pr">FRONTIER</text><line x1="0" x2="760" y1="120" y2="120" stroke="#D0D4DD" stroke-width="4"/>'+
+ D(90,120,'Codex')+D(380,120,'Gemini','hybrid')+D(670,120,'Claude')+
+ '<text x="0" y="226" class="pr">OPEN-WEIGHT</text><line x1="0" x2="760" y1="260" y2="260" stroke="#D0D4DD" stroke-width="4"/>'+
+ D(90,260,'GLM')+D(670,260,'Kimi')+'</svg>'};
+// jagged frontier
+const jag=()=>'<svg class="vz" width="760" height="230" viewBox="0 0 760 230"><path d="M0 230 L0 120 L70 60 L120 150 L190 40 L250 130 L320 90 L370 170 L440 50 L510 110 L560 30 L620 140 L690 80 L760 120 L760 230 Z" fill="rgba(44,69,146,.10)" stroke="#2C4592" stroke-width="4" stroke-linejoin="round"/>'+
+ '<circle cx="190" cy="120" r="11" fill="#2C4592"/><circle cx="440" cy="130" r="11" fill="#2C4592"/><circle cx="370" cy="110" r="11" fill="none" stroke="#112D69" stroke-width="4"/><circle cx="620" cy="70" r="11" fill="none" stroke="#112D69" stroke-width="4"/>'+
+ '<text x="20" y="210" class="ps">di dalam batas</text><text x="760" y="22" text-anchor="end" class="ps">di luar batas</text></svg>'+
+ '<div class="stt"><div><b>+40%</b><span>kualitas, untuk tugas di dalam batas</span></div><div><b>−19<small> poin</small></b><span>jawaban benar, untuk tugas di luar batas</span></div></div>';
+// lost in the middle
+const ucurve=()=>'<svg class="vz" width="760" height="260" viewBox="0 0 760 260"><line x1="40" y1="20" x2="40" y2="210" stroke="#D0D4DD" stroke-width="3"/><line x1="40" y1="210" x2="740" y2="210" stroke="#D0D4DD" stroke-width="3"/>'+
+ '<path d="M70 50 C220 70 260 175 390 178 C520 175 580 80 720 40" fill="none" stroke="#2C4592" stroke-width="6" stroke-linecap="round"/>'+
+ '<text x="70" y="244" class="ps" text-anchor="middle">awal</text><text x="390" y="244" class="ps" text-anchor="middle">tengah</text><text x="720" y="244" class="ps" text-anchor="middle">akhir</text>'+
+ '<text x="20" y="115" class="ps" transform="rotate(-90 20 115)" text-anchor="middle">akurasi</text><text x="390" y="150" class="pm" text-anchor="middle">terlupa</text></svg>';
+// skills convergence
+const SK=[['grill-me','Matt Pocock','/grill-me','',''],['Superpowers','Jesse Vincent','brainstorming','writing-plans','executing-plans'],
+ ['Spec Kit','GitHub','/specify','/plan · /tasks','/implement'],['Kiro','AWS','requirements.md','design.md · tasks.md','jalankan tasks']];
+const skills=()=>'<div class="cv"><div class="cr hd"><span></span><span>DISKUSI</span><span>SPEK</span><span>EKSEKUSI</span></div>'+
+ SK.map(([n,a,x,y,z])=>'<div class="cr"><span><b>'+n+'</b><small>'+a+'</small></span><code>'+x+'</code>'+(y?'<code>'+y+'</code>':'<code class="nil"></code>')+(z?'<code>'+z+'</code>':'<code class="nil"></code>')+'</div>').join('')+'</div>';
+const P={
+ hook:K('','Sering kejadian')+'<div class="chat"><div class="bu">Bikinin aplikasi data warga dong, yang bagus ya.</div><div class="ba">Siap! Saya buatkan aplikasi lengkap dengan login, peta 3D desa, chatbot, dan grafik statistik…</div></div>'+
+  '<div class="b">Yang belum disepakati, <em>ditebak.</em></div>',
+ ov:K('','Peta sesi 2')+'<div class="h">Dari permintaan sampai hasil, <em>enam pemberhentian.</em></div>',
+ tugas:K('01','Kenali tugas · Taksonomi Bloom')+'<div class="h">Tiap anak tangga, <em>beda daya pikir.</em></div>'+ladder()+SRC('Bloom (1956), revisi Anderson &amp; Krathwohl (2001)'),
+ model:K('02','Kenali model')+'<div class="h">Tiap model punya <em>watak.</em></div>'+spec()+
+  R([['Prosedural','yang kaku pun cukup'],['Eksploratif','pilih yang kreatif']])+'<div class="ck"><i>Catatan</i>antar model frontier, bedanya tipis untuk pemakaian sehari-hari</div>',
+ jag:K('02','Kenali model · Jagged frontier')+'<div class="h">Kemampuan AI <em>tidak rata.</em></div>'+jag()+SRC('Dell’Acqua dkk., Harvard × BCG, 758 konsultan (2023)'),
+ pisah:K('03','Pisahkan diskusi dan kerja')+'<div class="h">Makin panjang konteksnya, <em>makin banyak yang terlupa.</em></div>'+ucurve()+
+  SRC('Liu dkk., “Lost in the Middle” (2023) · Chroma, “Context Rot” (2025): 18 model diuji, semua menurun saat konteks memanjang'),
+ chain:K('04','Rantai abstraksi')+'<div class="h">Turun satu lapis, sepakati, <em>baru turun lagi.</em></div>'+
+  R([['Gambaran besar','kenapa, untuk siapa'],['Konsep','bentuknya apa'],['Operasional','siapa, kapan'],['Detail','persisnya apa']]),
+ L1:LAY(1,'Gambaran besar','Kenapa, dan <em>untuk siapa?</em>','Perangkat desa tahu warga mana yang perlu dibantu.'),
+ L2:LAY(2,'Konsep','Bentuknya <em>apa?</em>','Daftar warga yang bisa dicari, dengan status bantuan. Bukan peta 3D, bukan chatbot.'),
+ L3:LAY(3,'Operasional','Siapa, <em>kapan?</em>','Kadus mengisi, Sekdes memeriksa, rekap tiap akhir bulan.'),
+ L4:LAY(4,'Detail','Persisnya <em>apa?</em>','Nama, RT, tanggungan, status bantuan. Ekspor ke Excel.'),
+ skill:K('','Skill untuk diskusi')+'<div class="h">Tim berbeda, <em>polanya sama.</em></div>'+skills(),
+ spek:K('','Hasil diskusi')+'<div class="h">Semua kesepakatan, <em>satu dokumen.</em></div>'+
+  '<div class="doc"><div class="fn">spek-data-warga.md</div><div class="dh">Tujuan</div><div class="dl">Tahu warga mana yang perlu dibantu.</div><div class="dh">Bentuk</div><div class="dl">Daftar warga yang bisa dicari, dengan status bantuan.</div><div class="dh">Alur</div><div class="dl">Kadus mengisi, Sekdes memeriksa, rekap tiap bulan.</div><div class="dh">Detail</div><div class="dl">Nama, RT, tanggungan, status. Ekspor ke Excel.</div></div>',
+ eks:K('05','Eksekusi')+'<div class="h">Sesi baru, speknya, <em>kerjakan.</em></div>'+
+  R([['Jalankan','sesuai spek, mode Build'],['Cek','coba pakai sendiri'],['Perbaiki','putar lagi sampai pas']]),
+ back:K('05','Kalau meleset')+'<div class="h">Salah kecil di tempat. <em>Salah arah</em> balik ke diskusi.</div>'+
+  R([['Salah kecil','minta ulang, atau /undo'],['Salah arah','masalah lapis atas: perbaiki speknya']]),
+ ctx:K('06','Konteks')+'<div class="h">Agent hanya tahu <em>apa yang kamu berikan.</em></div>'+
+  R([['Folder','satu pekerjaan, satu folder'],['AGENTS.md','aturan tetap, dibaca tiap sesi'],['File','contoh yang pas, secukupnya']]),
+ close:K('','Bawa pulang')+'<div class="h">Diskusi dulu, <em>baru kerja.</em></div>',
+};
+// ---------- beats ----------
+const ALL=null;
+const PZ={l:'left:110px;top:150px;width:760px',rw:'left:1040px;top:130px;width:780px',b:'left:110px;top:700px;width:900px'};
+const B=[
+ {nm:'Judul',ch:0,v:[1600,700,.62,980],on:ALL,hero:1},
+ {nm:'Sering kejadian',ch:0,v:[370,560,1.3,460],on:['start'],p:'hook',pz:'rw'},
+ {nm:'Peta sesi',ch:1,v:[1640,560,.62,990],on:ALL,p:'ov',pz:'b'},
+ {nm:'Taksonomi Bloom',ch:2,v:[640,470,1.05,520],on:['start','t1','tugas','t2'],cur:'tugas',p:'tugas',pz:'rw'},
+ {nm:'Watak model',ch:3,v:[900,560,1.25,480],on:['tugas','t2','model','t3'],cur:'model',p:'model',pz:'rw'},
+ {nm:'Jagged frontier',ch:3,v:[900,560,1.25,480],on:['tugas','t2','model','t3'],cur:'model',p:'jag',pz:'rw'},
+ {nm:'Pisahkan',ch:4,v:[1990,740,.56,1420],on:['zd','ze','spek','t4','bridge','bridge2','loop','stairs','L1','L2','L3','L4','jal','cek','per'],p:'pisah',pz:'l'},
+ {nm:'Rantai abstraksi',ch:5,v:[1440,760,.95,1380],on:['zd','t3','stairs','L1','L2','L3','L4'],p:'chain',pz:'l'},
+ {nm:'Gambaran besar',ch:5,v:[1440,760,.95,1380],on:['zd','t3','stairs','L1'],cur:'L1',p:'L1',pz:'l'},
+ {nm:'Konsep',ch:5,v:[1440,760,.95,1380],on:['zd','t3','stairs','L1','L2'],cur:'L2',p:'L2',pz:'l'},
+ {nm:'Operasional',ch:5,v:[1440,760,.95,1380],on:['zd','t3','stairs','L1','L2','L3'],cur:'L3',p:'L3',pz:'l'},
+ {nm:'Detail',ch:5,v:[1440,760,.95,1380],on:['zd','t3','stairs','L1','L2','L3','L4'],cur:'L4',p:'L4',pz:'l'},
+ {nm:'Skill',ch:6,v:[1560,760,.8,1420],on:['zd','stairs','L1','L2','L3','L4','t4','spek'],p:'skill',pz:'l'},
+ {nm:'Spek',ch:7,v:[1960,960,1.1,1360],on:['zd','stairs','L4','t4','spek'],p:'spek',pz:'l'},
+ {nm:'Eksekusi',ch:8,v:[2540,640,.95,1380],on:['ze','spek','bridge','bridge2','loop','jal','cek','per'],p:'eks',pz:'l'},
+ {nm:'Kalau meleset',ch:8,v:[1960,880,.68,1330],on:['zd','ze','loop','cek','per','back','back2','L2','stairs'],cur:'per',p:'back',pz:'l'},
+ {nm:'Konteks',ch:9,v:[2560,620,1.05,1380],on:['ze','loop','ctx','jal','cek','per'],p:'ctx',pz:'l'},
+ {nm:'Bawa pulang',ch:10,v:[1640,560,.62,990],on:ALL,p:'close',pz:'b'},
+];
+const CHT=['Buka','Peta','Tugas','Model','Pisahkan','Lapisan','Skill','Spek','Eksekusi','Konteks','Tutup'];
+const st=$('st'),still=location.search.includes('still');if(still)st.classList.add('still');
+function setBeat(i){const k=B[i];const cam=$('cam');
+ cam.style.transform=camT(k.v);cam.className=k.on?'fx':'';cam.style.opacity=k.hero?.35:1;
+ document.querySelectorAll('#cam [data-id]').forEach(e=>{e.classList.toggle('lit',!!k.on&&k.on.includes(e.dataset.id));e.classList.toggle('cur',e.dataset.id==k.cur)});
+ $('hero').classList.toggle('on',!!k.hero);$('hd').style.opacity=k.hero?0:1;$('hr').textContent=CHT[k.ch];
+ const pn=$('pn');if(k.p){pn.innerHTML=P[k.p];pn.style.cssText=PZ[k.pz];pn.classList.remove('on');void pn.offsetWidth;pn.classList.add('on')}else pn.classList.remove('on');
+ $('pg').style.width=(i/(B.length-1)*100)+'%'}
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform='translate('+(innerWidth-1920*s)/2+'px,'+(innerHeight-1080*s)/2+'px) scale('+s+')'}
+addEventListener('resize',fit);fit();
+const dots=$('dots'),tip=$('tip');
+B.forEach((k,i)=>{const d=document.createElement('i');const first=i==0||k.ch!=B[i-1].ch;d.dataset.c=(first?'c':'')+(first&&i?' gap':'');
+ d.addEventListener('click',e=>{e.stopPropagation();go(i)});
+ d.addEventListener('mouseenter',()=>{tip.innerHTML='<b>'+CHT[k.ch]+'</b>'+k.nm;tip.style.opacity=1});
+ d.addEventListener('mouseleave',()=>tip.style.opacity=0);dots.appendChild(d)});
+dots.addEventListener('click',e=>e.stopPropagation());
+let ci=0;
+function go(i){i=Math.max(0,Math.min(B.length-1,i));ci=i;setBeat(i);[...dots.children].forEach((d,k)=>d.className=d.dataset.c+(k==i?' a':k<i?' dn':''))}
+let lock=0;
+addEventListener('wheel',e=>{const n=performance.now();if(n<lock)return;lock=n+900;go(ci+(e.deltaY>0?1:-1))},{passive:true});
+addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key))go(ci+1);if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key))go(ci-1);if(e.key=='0'||e.key=='Escape')go(0)});
+addEventListener('click',e=>go(ci+(e.clientX<innerWidth/4?-1:1)));
+let tx0=null;addEventListener('touchstart',e=>tx0=e.touches[0].clientX,{passive:true});
+addEventListener('touchend',e=>{if(tx0==null)return;const dx=e.changedTouches[0].clientX-tx0;if(Math.abs(dx)>40)go(ci+(dx<0?1:-1));tx0=null});
+go(+(location.search.match(/step=(\d+)/)||[])[1]||0);
+})();
+</script></body></html>
