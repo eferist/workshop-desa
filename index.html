@@ -66,15 +66,14 @@ text{paint-order:stroke;stroke:#F2F2F2;stroke-width:8px;stroke-linejoin:round}
   <div class="ttl">
     <div class="k">PETA MATERI</div>
     <h1>Gotong Royong<br><em>Desa Berdaya</em></h1>
-    <p>Dua sesi dan satu galeri. Pilih titiknya.</p>
+    <p>Dua sesi, satu jalan. Pilih titiknya.</p>
   </div>
   <div class="foot"><span>DF Labs · dflabs.id</span><span>Ketuk titik untuk membuka</span></div>
 </div>
 <script>
 const S=[
  {n:'01 · SESI 1',t:'Coding agent and harness',t2:['Coding agent','and harness'],s:'menjawab → mengerjakan → menemukan',s2:['menjawab → mengerjakan','→ menemukan'],href:'harness/'},
- {n:'02 · SESI 2',t:'Diskusi dulu, baru kerja',t2:['Diskusi dulu,','baru kerja'],s:'yang kamu maksud, bukan yang ia tebak',s2:['yang kamu maksud,','bukan yang ia tebak'],href:'agentic/'},
- {n:'03 · GALERI',t:'Galeri demo',t2:['Galeri demo'],s:'lima masalah desa, lima purwarupa',s2:['lima masalah desa,','lima purwarupa'],href:'galeri/'}
+ {n:'02 · SESI 2',t:'Diskusi dulu, baru kerja',t2:['Diskusi dulu,','baru kerja'],s:'yang kamu maksud, bukan yang ia tebak',s2:['yang kamu maksud,','bukan yang ia tebak'],href:'agentic/'}
 ];
 const svg=document.getElementById('m'),NS='http://www.w3.org/2000/svg';
 function el(tag,a,p){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
@@ -94,7 +93,7 @@ function build(){
     P=[[W*.43,H*1.04],[W*.47,H*.70],[W*.72,H*.47],[W*.93,H*.22]];
     lab=[{dx:-1,dy:1},{dx:1},{dx:1}];
   }else{
-    P=[[W*.08,H*.40],[W*.18,H*.53],[W*.80,H*.64],[W*.84,H*.87]];
+    P=[[W*.08,H*.40],[W*.18,H*.55],[W*.80,H*.68],[W*.88,H*.87]];
   }
   // contours (topo)
   const g=el('g',{class:'fade',style:'animation-delay:.1s'});
@@ -112,16 +111,18 @@ function build(){
   const c=el('path',{d:d3,class:'lb fade',style:'animation-delay:2.4s'});
   // end markers
   const tx=(x,y,t,cls,anchor,delay)=>{const e=el('text',{x,y,class:'lab '+(cls||'')+' fade','text-anchor':anchor||'start',style:'animation-delay:'+(delay||0)+'s'});e.textContent=t;return e};
-
+  el('circle',{cx:P[3][0],cy:P[3][1],r:9*u+3,class:'end fade',style:'animation-delay:2.6s'});
+  if(!port){tx(P[3][0],P[3][1]-26,'BAWA PULANG','a','middle',2.7)}
+  else{tx(P[3][0]+8,P[3][1]+32,'BAWA PULANG','a','end',2.7)}
   // stations
-  [1,2,3].forEach((pi,i)=>{
+  [1,2].forEach((pi,i)=>{
     const s=S[i],[x,y]=P[pi],R=Math.max(18,26*u);
     const A=el('a',{href:s.href,class:'st fade',tabindex:0,style:'animation-delay:'+(1.1+i*.9)+'s'});
     A.addEventListener('click',ev=>{ev.preventDefault();go(x,y,s.href)});
     el('circle',{cx:x,cy:y,r:R,class:'ring'},A);el('circle',{cx:x,cy:y,r:R,class:'ring r2'},A);
     el('circle',{cx:x,cy:y,r:R,class:'pin'},A);el('circle',{cx:x,cy:y,r:R*.36,class:'dot'},A);
     // label: s1 sits left of its pin on wide screens, s2 right; on phones s1 right, s2 left
-    const left=i==2?true:(port?i==1:i==0), anc=left?'end':'start';
+    const left=port?i==1:i==0, anc=left?'end':'start';
     const gl=el('g',{},A);
     const lines=port?s.t2:[s.t];
     const t1=el('text',{x:0,y:-38,class:'n','text-anchor':anc},gl);t1.textContent=s.n;
@@ -132,7 +133,7 @@ function build(){
     const gap=R+18*Math.max(.7,u), m=Math.max(18,W*.03);
     const room=left?(x-gap-m):(W-m-x-gap);
     let k=port?.6:Math.max(.5,Math.min(1.1,u*1.05));if(bb.width*k>room)k=room/bb.width;
-    const oy=i==2?-(bb.y+bb.height/2)*k:port?(i?R*.2-bb.y*k:-R*.2-(bb.y+bb.height)*k):(i?R+8-bb.y*k:-(bb.y+bb.height/2)*k);
+    const oy=port?(i?R*.2-bb.y*k:-R*.2-(bb.y+bb.height)*k):(i?R+8-bb.y*k:-(bb.y+bb.height/2)*k);
     gl.setAttribute('transform',`translate(${left?x-gap:x+gap} ${y+oy}) scale(${k})`);
     const card=el('rect',{x:bb.x-14,y:bb.y-12,width:bb.width+28,height:bb.height+24,rx:10,class:'card'});gl.insertBefore(card,gl.firstChild);
   });
