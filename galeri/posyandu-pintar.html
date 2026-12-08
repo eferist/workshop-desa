@@ -1,0 +1,252 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Posyandu Pintar · Galeri Demo · DF Labs</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+/* phone app: posyandu kader tool (not chat) */
+.inp{display:none}
+.body{padding:0;position:relative;overflow:hidden;display:block;gap:0}
+.view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:14px 14px 28px;transform:translateX(100%);opacity:0;transition:transform .55s var(--ease),opacity .45s var(--ease);scrollbar-width:none;scroll-behavior:smooth}
+.view::-webkit-scrollbar{display:none}
+.view.on{transform:none;opacity:1}
+.view.out{transform:translateX(-28%);opacity:0}
+.h2{font:500 19px/1.2 Sch;letter-spacing:-.02em;margin:2px 0 2px}
+.sub{font:400 12.5px Sch;color:var(--dim)}
+.lab{font:500 9.5px Plex;letter-spacing:.22em;color:var(--dim);text-transform:uppercase}
+.pressed{transform:scale(.97)!important;filter:brightness(.97)}
+.tap{position:absolute;z-index:7;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(44,69,146,.22);border:2px solid rgba(44,69,146,.55);pointer-events:none;animation:tap .7s var(--ease) forwards}
+@keyframes tap{0%{transform:scale(.35);opacity:0}30%{transform:scale(1);opacity:1}100%{transform:scale(1.5);opacity:0}}
+
+/* home */
+.hello{padding:6px 2px 14px}
+.tcard{display:block;background:#fff;border:1px solid #E1E5EC;border-radius:18px;padding:14px;margin-bottom:10px;transition:transform .2s var(--ease)}
+.tcard.hero{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tcard.hero .sub{color:#AAB6D3}.tcard.hero .lab{color:#8FA0C8}
+.tcard .row{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.tcard .t{font:500 16px Sch;letter-spacing:-.01em}
+.bar{height:6px;border-radius:6px;background:rgba(255,255,255,.18);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;width:77%;background:#8FB3FF;border-radius:6px}
+.arrow{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;font:500 14px Sch}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini .tcard{margin:0}
+.mini .num{font:500 24px Sch;letter-spacing:-.03em;margin-top:4px}
+
+/* list */
+.search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #E1E5EC;border-radius:14px;padding:10px 12px;margin:12px 0 10px;font:400 13px Sch;color:var(--dim)}
+.kid{display:flex;align-items:center;gap:11px;padding:11px 10px;border-radius:14px;background:#fff;border:1px solid #EAEDF2;margin-bottom:7px;transition:transform .2s var(--ease)}
+.kid .ph{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:500 13px Sch;color:#fff;flex:none}
+.kid .nm{font:500 14px Sch}.kid .ag{font:400 11.5px Sch;color:var(--dim)}
+.kid .ck{margin-left:auto;font:500 10px Plex;letter-spacing:.1em;color:var(--ok)}
+.kid .ck.no{color:var(--dim)}
+
+/* form */
+.who{display:flex;align-items:center;gap:12px;padding:4px 2px 12px}
+.who .ph{width:46px;height:46px;border-radius:50%;background:#D98C6A;color:#fff;display:grid;place-items:center;font:500 17px Sch}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fld{background:#fff;border:1.5px solid #E1E5EC;border-radius:14px;padding:9px 12px;transition:border-color .3s}
+.fld.act{border-color:var(--ai)}
+.fld .v{font:500 22px Sch;letter-spacing:-.02em;min-height:28px;margin-top:2px}
+.fld .v u{text-decoration:none;font:400 12px Sch;color:var(--dim);margin-left:3px}
+.save{margin-top:10px;width:100%;border:0;border-radius:14px;padding:12px;background:var(--ink);color:#fff;font:500 12px Plex;letter-spacing:.2em;text-transform:uppercase;transition:all .4s var(--ease);overflow:hidden;max-height:50px}
+.save.done{background:#E3F1EA;color:var(--ok);max-height:40px;padding:9px}
+.blk{margin-top:12px;opacity:0;transform:translateY(12px);transition:opacity .5s var(--ease),transform .5s var(--ease);max-height:0;overflow:hidden}
+.blk.on{opacity:1;transform:none;max-height:600px;overflow:visible}
+
+/* chart */
+.chart{background:#fff;border:1px solid #E1E5EC;border-radius:18px;padding:12px 10px 6px;box-shadow:0 10px 24px -18px rgba(17,45,105,.4)}
+.chart .top{display:flex;justify-content:space-between;align-items:flex-start;padding:0 4px 4px}
+.chart .ttl{font:500 13px/1.25 Sch}
+.chart .leg{display:flex;gap:8px;font:400 9.5px Plex;color:var(--mute);margin-top:4px}
+.chart .leg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.chart svg{display:block;width:100%;height:auto}
+.chart svg text{font-family:Plex,monospace;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.chart svg .tip text{stroke:none}
+.ar{opacity:0;transition:opacity .8s var(--ease)}.ar.on{opacity:1}
+.sd{fill:none;stroke-linecap:round}
+.dt{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(0);transition:opacity .3s,transform .45s cubic-bezier(.34,1.56,.64,1)}
+.dt.on{opacity:1;transform:scale(1)}
+.sg{opacity:0;transition:opacity .4s}.sg.on{opacity:1}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pr 1.8s ease-out infinite}
+@keyframes pr{0%{transform:scale(1);opacity:.6}100%{transform:scale(3.2);opacity:0}}
+
+/* weight + status */
+.wt{background:#fff;border:1px solid #E1E5EC;border-radius:18px;padding:12px 14px}
+.wbars{display:flex;align-items:flex-end;gap:10px;height:92px;margin-top:8px;position:relative}
+.wbars div{flex:1;text-align:center}
+.wbars b{display:block;border-radius:6px 6px 2px 2px;background:#C9D2E6;height:0;transition:height .6s var(--ease)}
+.wbars b.flat{background:#E9B9B4}
+.wbars span{display:block;font:500 9.5px Plex;color:var(--mute);margin-top:4px}
+.wbars em{font:500 11px Sch;font-style:normal;color:var(--ink);display:block;margin-bottom:3px}
+.badge{display:flex;align-items:center;gap:10px;margin-top:10px;padding:11px 12px;border-radius:14px;background:#F0F2F6;color:var(--mute);font:500 13px/1.3 Sch;transition:background .5s,color .5s}
+.badge .ic{width:26px;height:26px;border-radius:50%;background:#DCE1EA;display:grid;place-items:center;font:500 14px Sch;flex:none;transition:background .5s,color .5s}
+.badge.warn{background:#FBEDE3;color:#9A4A1E;animation:nudge .5s var(--ease)}
+.badge.warn .ic{background:#E07A3F;color:#fff}
+@keyframes nudge{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.reason{font:400 12px/1.45 Sch;color:var(--mute);margin:8px 2px 0}
+.reason b{color:var(--bad);font-weight:500}
+
+/* AI note */
+.memo{background:#fff;border:1.5px dashed var(--ai);border-radius:18px;padding:13px 14px}
+.memo .hd{display:flex;justify-content:space-between;align-items:center}
+.memo .tx{font:400 14px/1.5 Sch;color:var(--ink);margin-top:9px;min-height:84px}
+.wa{margin-top:10px;width:100%;border:0;border-radius:14px;padding:12px;background:#1F8F5A;color:#fff;font:500 13px Sch;display:flex;justify-content:center;align-items:center;gap:8px;transition:all .4s var(--ease)}
+.wa.sent{background:#E3F1EA;color:var(--ok)}
+
+/* bidan list */
+.vlist .kid{opacity:0;transform:translateY(10px);transition:opacity .45s var(--ease),transform .45s var(--ease)}
+.vlist .kid.on{opacity:1;transform:none}
+.kid.red{border-color:#E8B1AB;background:#FDF5F4;box-shadow:0 0 0 3px rgba(180,65,59,.08)}
+.kid .why{font:400 11.5px/1.35 Sch;color:var(--mute);margin-top:2px}
+.toast{position:absolute;left:16px;right:16px;bottom:18px;z-index:6;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;font:500 13px Sch;display:flex;gap:8px;align-items:center;transform:translateY(120%);opacity:0;transition:all .5s var(--ease)}
+.toast.on{transform:none;opacity:1}
+</style></head><body>
+<div class="tex"></div>
+<header class="hdr"><a href="./">← Galeri Demo</a><img src="../harness/assets/df-logo.png" alt="DF Labs"><span>Demo <b>04</b> / 05</span></header>
+<main class="demo">
+  <section class="info">
+    <span class="tag">Simulasi · alur tetap</span>
+    <div class="k" style="margin-top:22px">04 · KESEHATAN</div>
+    <h1>Posyandu <em>Pintar</em></h1>
+    <p class="lede">Di banyak posyandu, hasil timbang masih ditulis di buku. Grafiknya jarang digambar, jadi anak yang tumbuhnya melambat sering baru ketahuan waktu sudah stunting.</p>
+    <ol class="flow">
+      <li><span><b>Timbang, lalu catat</b> — kader memilih balita dan mengisi berat serta tinggi.</span></li>
+      <li><span><b>Grafik langsung jadi</b> — hasilnya dibandingkan dengan tabel standar WHO.</span></li>
+      <li><span><b>Tanda bahaya menyala</b> — berat yang tidak naik atau tinggi yang mendekati batas langsung ditandai.</span></li>
+      <li><span><b>Pesan untuk ibu, daftar untuk bidan</b> — penjelasan sederhana dikirim ke WA, bidan dapat daftar kunjungan.</span></li>
+    </ol>
+    <div class="notes">
+      <div class="note"><div class="k">Peran AI</div><p>Hanya menulis penjelasan yang mudah dipahami ibu. Grafik dan tanda bahayanya hitungan biasa dari tabel WHO, tidak butuh AI.</p></div>
+      <div class="note real"><div class="k">Kalau dibangun beneran</div><p>Tabel standar WHO/Kemenkes, data penimbangan tiap bulan, dan bidan desa yang menindaklanjuti.</p></div>
+    </div>
+    <div class="controls"><button class="btn main" id="play">▶ Coba</button><button class="btn ghost" id="again">↺ Ulang</button></div>
+  </section>
+  <section class="stage">
+    <div class="phone"><div class="screen">
+      <div class="sbar"><i>09.41</i><i>●●● 4G ▮</i></div>
+      <div class="app"><div class="av">PM</div><div><div class="nm">Posyandu Melati</div><div class="st">Kader · Bu Rina</div></div></div>
+      <div class="body"></div>
+      <div class="inp"><div class="field ph">-</div></div>
+      <div class="idle"><button aria-label="Mulai demo"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></button><div class="lbl">Ketuk untuk coba</div></div>
+    </div></div>
+  </section>
+</main>
+<nav class="nav"><a href="tanya-pak-rt.html">← Sebelumnya</a><a href="lapor-jalan.html">Berikutnya →</a></nav>
+<script src="kit.js"></script>
+<script>
+/* ---------- WHO length-for-age, girls (approx., cm) ---------- */
+const M=[12,15,18,21,24];
+const SD={p2:[79.2,83.0,86.5,89.8,92.9],med:[74.0,77.5,80.7,83.7,86.4],m2:[68.9,72.0,74.9,77.5,80.0],m3:[66.3,69.3,72.0,74.4,76.7]};
+const KID=[[12,73.0],[13,73.9],[14,74.6],[15,75.1],[16,75.4],[17,75.7]], NOW=[18,76.0];
+const X=m=>36+(m-12)*(262/12), Y=c=>178-(c-64)*(168/30);
+function smooth(p){let d=`M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`;for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;
+  d+=` C${(b[0]+(c[0]-a[0])/6).toFixed(1)} ${(b[1]+(c[1]-a[1])/6).toFixed(1)} ${(c[0]-(e[0]-b[0])/6).toFixed(1)} ${(c[1]-(e[1]-b[1])/6).toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`}return d}
+const pts=k=>M.map((m,i)=>[X(m),Y(SD[k][i])]);
+function band(hi,lo){const a=smooth(pts(hi)),b=pts(lo).slice().reverse();return a+' L'+smooth(b).slice(1)+' Z'}
+function chartSVG(){
+  const lowArea=smooth(pts('m3'))+` L${X(24)} ${Y(64)} L${X(12)} ${Y(64)} Z`;
+  let g='';
+  [66,70,74,78,82,86,90].forEach(c=>{g+=`<line x1="36" x2="298" y1="${Y(c)}" y2="${Y(c)}" stroke="#EEF0F4"/><text x="30" y="${Y(c)+3}" font-size="8" fill="#98A3BB" text-anchor="end">${c}</text>`});
+  M.forEach(m=>{g+=`<text x="${X(m)}" y="194" font-size="8" fill="#98A3BB" text-anchor="middle">${m}</text>`});
+  const lab=(k,t,col,dy)=>`<text class="ar a2" x="296" y="${Y(SD[k][4])+dy}" font-size="7.5" fill="${col}" text-anchor="end" font-weight="500">${t}</text>`;
+  let dots='',segs='';let prev=null;
+  KID.forEach(([m,c],i)=>{const x=X(m),y=Y(c);if(prev)segs+=`<line class="sg s${i}" x1="${prev[0]}" y1="${prev[1]}" x2="${x}" y2="${y}" stroke="#112D69" stroke-width="1.6"/>`;
+    dots+=`<circle class="dt d${i}" cx="${x}" cy="${y}" r="3.3" fill="#fff" stroke="#112D69" stroke-width="1.8"/>`;prev=[x,y]});
+  const nx=X(NOW[0]),ny=Y(NOW[1]);
+  return `<svg viewBox="0 0 312 200" role="img" aria-label="Grafik panjang badan menurut umur, Aisyah mendekati batas minus dua SD">
+  <path class="ar a1" d="${lowArea}" fill="rgba(180,65,59,.13)"/>
+  <path class="ar a1" d="${band('m2','m3')}" fill="rgba(224,122,63,.13)"/>
+  <path class="ar a1" d="${band('p2','m2')}" fill="rgba(46,125,91,.07)"/>
+  ${g}
+  <path class="sd l" d="${smooth(pts('p2'))}" stroke="#7FB59B" stroke-width="1.2"/>
+  <path class="sd l" d="${smooth(pts('med'))}" stroke="#2E7D5B" stroke-width="1.4" stroke-dasharray="4 4"/>
+  <path class="sd l" d="${smooth(pts('m2'))}" stroke="#E07A3F" stroke-width="1.5"/>
+  <path class="sd l" d="${smooth(pts('m3'))}" stroke="#B4413B" stroke-width="1.5"/>
+  ${lab('p2','+2 SD','#5E9B7E',-4)}${lab('med','MEDIAN','#2E7D5B',-4)}${lab('m2','−2 SD','#C4652D',-4)}${lab('m3','−3 SD','#B4413B',11)}
+  <text x="36" y="10" font-size="7.5" fill="#98A3BB">cm</text><text x="298" y="194" font-size="7.5" fill="#98A3BB" text-anchor="end">bln</text>
+  ${segs}${dots}
+  <g class="proj sg"><line x1="${nx}" y1="${ny}" x2="${X(22)}" y2="${Y(77.2)}" stroke="#E07A3F" stroke-width="1.6" stroke-dasharray="2 4" stroke-linecap="round"/>
+    <text x="${X(20)}" y="${Y(76.6)+14}" font-size="7.5" fill="#C4652D" text-anchor="middle">kalau tren lanjut</text></g>
+  <line class="sg s6" x1="${prev[0]}" y1="${prev[1]}" x2="${nx}" y2="${ny}" stroke="#E07A3F" stroke-width="1.8"/>
+  <g class="now dt"><circle class="pulse" cx="${nx}" cy="${ny}" r="5" fill="#E07A3F"/><circle cx="${nx}" cy="${ny}" r="5.5" fill="#E07A3F" stroke="#fff" stroke-width="2"/></g>
+  <g class="tip sg"><rect x="${nx-38}" y="${ny-32}" width="76" height="19" rx="9.5" fill="#112D69"/><text x="${nx}" y="${ny-19.5}" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="500">76 cm · 18 bln</text></g>
+</svg>`}
+
+const VIEWS=()=>`
+<div class="view on" id="v-home">
+  <div class="hello"><div class="lab">Selasa · 10 Desember</div><div class="h2" style="margin-top:6px">Halo, Bu Rina 👋</div><div class="sub">Posyandu Melati · Desa Sukamaju</div></div>
+  <div class="tcard hero" id="c-tim"><div class="lab">Hari ini</div><div class="row"><div><div class="t">Penimbangan Desember</div><div class="sub" style="margin-top:3px">24 dari 31 balita sudah ditimbang</div></div><div class="arrow">→</div></div><div class="bar"><i></i></div></div>
+  <div class="mini"><div class="tcard"><div class="lab">Perlu dicek</div><div class="num">2</div><div class="sub">balita</div></div><div class="tcard"><div class="lab">Bidan desa</div><div class="num" style="font-size:16px;margin-top:8px">Bidan Yuni</div><div class="sub">Kamis, 12 Des</div></div></div>
+  <div class="tcard" style="margin-top:10px"><div class="lab">Catatan</div><div class="sub" style="margin-top:6px;color:var(--mute)">Bawa buku KIA untuk balita yang baru pindah.</div></div>
+</div>
+<div class="view" id="v-list">
+  <div class="lab">Penimbangan Desember</div><div class="h2" style="margin-top:6px">Pilih balita</div>
+  <div class="search">⌕ Cari nama balita…</div>
+  ${[['Abimanyu','11 bln · L','#7C93C9',1],['Aisyah','18 bln · P','#D98C6A',0],['Bima','9 bln · L','#6FA58A',0],['Citra','26 bln · P','#B48BC0',1],['Dimas','14 bln · L','#C9A35B',1],['Fitri','7 bln · P','#7FB0C4',0]].map(([n,a,c,ok])=>`<div class="kid" ${n=='Aisyah'?'id="b-aisyah"':''}><div class="ph" style="background:${c}">${n[0]}</div><div><div class="nm">${n}</div><div class="ag">${a}</div></div><div class="ck ${ok?'':'no'}">${ok?'✓ SUDAH':'BELUM'}</div></div>`).join('')}
+</div>
+<div class="view" id="v-form">
+  <div class="who"><div class="ph">A</div><div><div class="h2">Aisyah</div><div class="sub">18 bulan · perempuan · Ibu Siti</div></div></div>
+  <div class="fields"><div class="fld" id="fb"><div class="lab">Berat</div><div class="v"><span id="f-berat"></span><u>kg</u></div></div><div class="fld" id="ft"><div class="lab">Tinggi</div><div class="v"><span id="f-tinggi"></span><u>cm</u></div></div></div>
+  <button class="save" id="save">Simpan</button>
+  <div class="blk" id="b-chart"><div class="chart"><div class="top"><div><div class="ttl">Panjang badan menurut umur</div><div class="leg"><span><i style="background:rgba(46,125,91,.25)"></i>normal</span><span><i style="background:rgba(224,122,63,.35)"></i>pendek</span><span><i style="background:rgba(180,65,59,.35)"></i>sangat pendek</span></div></div><span class="pill ai">WHO · P</span></div>${chartSVG()}</div></div>
+  <div class="blk" id="b-wt"><div class="wt"><div class="lab">Berat · 4 bulan terakhir</div>
+    <div class="wbars"><div><em>8,3</em><b data-h="40"></b><span>SEP</span></div><div><em>8,6</em><b class="flat" data-h="52"></b><span>OKT</span></div><div><em>8,6</em><b class="flat" data-h="52"></b><span>NOV</span></div><div><em>8,6</em><b class="flat" data-h="52"></b><span>DES</span></div></div>
+    <div class="badge" id="badge"><div class="ic">…</div><div id="btx">Menghitung status…</div></div>
+    <div class="reason" id="why" style="opacity:0;transition:opacity .5s">Berat <b>tidak naik 2 bulan berturut-turut</b>, dan tinggi makin dekat ke batas −2 SD.</div></div></div>
+  <div class="blk" id="b-memo"><div class="memo"><div class="hd"><div class="lab" style="color:var(--ai)">Pesan untuk Ibu Siti</div><span class="pill ai">✦ ditulis AI</span></div><div class="tx" id="memo"></div>
+    <button class="wa" id="wa"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg><span>Kirim ke WA Ibu</span></button></div></div>
+</div>
+<div class="view vlist" id="v-bidan">
+  <div class="lab">Untuk Bidan Yuni · Kamis, 12 Des</div><div class="h2" style="margin-top:6px">3 balita perlu kunjungan bidan</div><div class="sub" style="margin-bottom:12px">Diurutkan dari yang paling perlu dicek</div>
+  <div class="kid red"><div class="ph" style="background:#D98C6A">A</div><div><div class="nm">Aisyah · 18 bln</div><div class="why">Berat tidak naik 2 bulan, tinggi dekat batas −2 SD</div></div><span class="pill bad" style="margin-left:auto">Prioritas</span></div>
+  <div class="kid"><div class="ph" style="background:#6FA58A">B</div><div><div class="nm">Bima · 9 bln</div><div class="why">Berat naik, tapi masih di bawah garis</div></div><span class="pill warn" style="margin-left:auto">Pantau</span></div>
+  <div class="kid"><div class="ph" style="background:#7FB0C4">F</div><div><div class="nm">Fitri · 7 bln</div><div class="why">Tidak datang 2 bulan berturut-turut</div></div><span class="pill warn" style="margin-left:auto">Pantau</span></div>
+  <button class="save" id="send-b" style="margin-top:14px">Kirim daftar ke Bidan Yuni</button>
+</div>
+<div class="toast" id="toast">✓ Daftar terkirim ke Bidan Yuni</div>`;
+
+const B=()=>K.$('.body'), q=s=>B().querySelector(s);
+function reset(){B().innerHTML=VIEWS();document.querySelectorAll('.screen .tap').forEach(e=>e.remove())}
+function show(id){const c=B().querySelector('.view.on');if(c){c.classList.remove('on');c.classList.add('out')}q('#'+id).classList.add('on')}
+async function tap(el){const sc=K.$('.screen').getBoundingClientRect(),r=el.getBoundingClientRect();const t=document.createElement('div');t.className='tap';
+  t.style.left=(r.left-sc.left+r.width/2)+'px';t.style.top=(r.top-sc.top+r.height/2)+'px';K.$('.screen').appendChild(t);el.classList.add('pressed');
+  await K.wait(320);el.classList.remove('pressed');setTimeout(()=>t.remove(),700);await K.wait(200)}
+function down(v){const el=q('#'+v);el.scrollTo({top:el.scrollHeight,behavior:'smooth'})}
+function reveal(sel){q(sel).classList.add('on')}
+
+K.play(async K=>{
+  K.step(0);
+  await K.wait(900);
+  await tap(q('#c-tim'));show('v-list');await K.wait(1100);
+  await tap(q('#b-aisyah'));show('v-form');await K.wait(900);
+  q('#fb').classList.add('act');await K.type(q('#f-berat'),'8,6',170);await K.wait(250);q('#fb').classList.remove('act');
+  q('#ft').classList.add('act');await K.type(q('#f-tinggi'),'76',190);await K.wait(300);q('#ft').classList.remove('act');
+  await K.wait(300);await tap(q('#save'));const sv=q('#save');sv.classList.add('done');sv.textContent='✓ Tersimpan · 10 Des';
+
+  // chart
+  K.step(1);reveal('#b-chart');await K.wait(450);
+  q('#v-form').querySelectorAll('.a1').forEach(e=>e.classList.add('on'));
+  q('#v-form').querySelectorAll('.sd.l').forEach((p,i)=>{const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p.getBoundingClientRect();p.style.transition=`stroke-dashoffset 1.3s cubic-bezier(.65,0,.3,1) ${i*.12}s`;p.style.strokeDashoffset=0});
+  await K.wait(1300);q('#v-form').querySelectorAll('.a2').forEach(e=>e.classList.add('on'));
+  for(let i=0;i<KID.length;i++){q('.d'+i).classList.add('on');if(i)q('.s'+i).classList.add('on');await K.wait(300)}
+  await K.wait(300);q('.s6').classList.add('on');q('.now').classList.add('on');await K.wait(450);q('.tip').classList.add('on');
+  await K.wait(800);q('.proj').classList.add('on');await K.wait(1300);
+
+  // warning
+  K.step(2);reveal('#b-wt');await K.wait(200);down('v-form');
+  q('#b-wt').querySelectorAll('.wbars b').forEach((b,i)=>setTimeout(()=>b.style.height=b.dataset.h+'px',i*140));
+  await K.wait(1400);const bd=q('#badge');bd.classList.add('warn');bd.querySelector('.ic').textContent='!';q('#btx').textContent='Perlu perhatian · risiko stunting';
+  await K.wait(500);q('#why').style.opacity=1;await K.wait(2000);
+
+  // AI memo
+  K.step(3);reveal('#b-memo');await K.wait(250);down('v-form');
+  const m=q('#memo');m.innerHTML='<span style="font:400 12px Plex;color:var(--ai)">Menyusun pesan untuk ibu…</span>';await K.wait(1400);
+  await K.type(m,'Bu, berat Aisyah belum naik dua bulan ini. Belum tentu stunting, tapi perlu dicek bidan minggu ini. Coba tambah telur atau ikan tiap hari ya.',22);
+  down('v-form');await K.wait(900);
+  const wa=q('#wa');await tap(wa);wa.classList.add('sent');wa.innerHTML='✓ Terkirim ke WA Ibu Siti';await K.wait(1500);
+
+  // bidan list
+  show('v-bidan');await K.wait(500);
+  const ks=q('#v-bidan').querySelectorAll('.kid');for(const k of ks){k.classList.add('on');await K.wait(380)}
+  await K.wait(1200);await tap(q('#send-b'));q('#toast').classList.add('on');await K.wait(2200);
+},reset);
+</script>
+</body></html>

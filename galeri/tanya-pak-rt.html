@@ -1,0 +1,161 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tanya Pak RT · Galeri Demo · DF Labs</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+/* mic button + recording state */
+.inp .send.mic{background:var(--ink);transition:transform .3s var(--ease),background .3s}
+.inp .send.mic.rec{background:var(--bad);transform:scale(1.18);box-shadow:0 0 0 0 rgba(180,65,59,.4);animation:recring 1.2s ease-out infinite}
+@keyframes recring{0%{box-shadow:0 0 0 0 rgba(180,65,59,.35)}100%{box-shadow:0 0 0 14px rgba(180,65,59,0)}}
+.recrow{display:flex;align-items:center;gap:8px;color:var(--bad);font:500 13px Plex;letter-spacing:.04em}
+.recrow .rd{width:8px;height:8px;border-radius:50%;background:var(--bad);animation:blink 1s steps(1) infinite}
+.recrow .hint{margin-left:auto;color:var(--dim);font:400 11px Plex}
+/* voice-note bubble */
+.vn{display:flex;align-items:center;gap:9px;width:200px;max-width:100%}
+.vn .pl{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none}
+.vn .pl svg{width:12px;height:12px;fill:#fff;margin-left:2px}
+.wave{display:flex;align-items:center;gap:2px;height:26px;flex:1;overflow:hidden;min-width:0}
+.wave i{display:block;width:3px;border-radius:2px;background:rgba(255,255,255,.45);height:var(--h);transition:background .15s}
+.wave i.p{background:#fff}
+.wave.live i{animation:wv .9s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes wv{50%{transform:scaleY(.45)}}
+.vn .dur{font:400 11px Plex;opacity:.8;flex:none}
+.tr{margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.22);font:italic 400 13.5px/1.4 News;letter-spacing:0;opacity:0;transition:opacity .6s var(--ease)}
+.tr.on{opacity:.95}
+.tr b{display:block;font:500 8.5px Plex;letter-spacing:.2em;font-style:normal;opacity:.7;margin-bottom:3px}
+/* searching docs */
+.search{align-self:flex-start;background:#fff;border:1px dashed var(--ai);border-radius:16px;padding:11px 12px;max-width:88%;animation:pop .45s var(--ease) both}
+.search .hd{display:flex;align-items:center;gap:8px;font:400 11.5px Plex;color:var(--ai)}
+.search .docs{display:flex;flex-direction:column;gap:5px;margin-top:9px}
+.doc{display:flex;align-items:center;gap:8px;font:400 12px Sch;color:var(--mute);padding:6px 9px;border-radius:9px;background:#F3F5F9;animation:pop .4s var(--ease) both;transition:background .4s,color .4s}
+.doc svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6}
+.doc .ck{margin-left:auto;white-space:nowrap;font:500 9px Plex;letter-spacing:.12em;color:var(--dim)}
+.doc.hit{background:#E6EAF5;color:var(--ai)}.doc.hit .ck{color:var(--ai)}
+.doc.miss{opacity:.55}
+/* answer */
+.ans p{margin:0}.ans p+p{margin-top:7px}
+.ans .row{display:grid;grid-template-columns:18px 1fr;gap:6px;margin-top:5px}
+.ans .row span:first-child{color:var(--ai)}
+.src{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;padding-top:8px;border-top:1px solid #EDF0F4}
+.cite{font:500 10px Plex;letter-spacing:.04em;color:var(--ai);background:#EEF1F8;border-radius:7px;padding:4px 7px;display:inline-flex;gap:5px;align-items:center;animation:pop .4s var(--ease) both;transition:background .4s,color .4s,box-shadow .4s}
+.cite.glow{background:var(--ai);color:#fff;box-shadow:0 0 0 3px rgba(44,69,146,.18)}
+.fwd{display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 10px;border-radius:10px;background:#FBF0DC;color:var(--warn);font:400 12px Sch}
+.fwd .av2{width:24px;height:24px;border-radius:50%;background:var(--warn);color:#fff;display:grid;place-items:center;font:500 10px Sch;flex:none}
+</style></head><body>
+<div class="tex"></div>
+<header class="hdr"><a href="./">← Galeri Demo</a><img src="../harness/assets/df-logo.png" alt="DF Labs"><span>Demo <b>03</b> / 05</span></header>
+<main class="demo">
+  <section class="info">
+    <span class="tag">Simulasi · alur tetap</span>
+    <div class="k" style="margin-top:22px">03 · INFORMASI DESA</div>
+    <h1>Tanya <em>Pak RT</em></h1>
+    <p class="lede">Info desa sering tenggelam di grup WA, jadi warga terus menanyakan hal yang sama ke Pak RT. Di sini warga cukup bertanya pakai suara, dan jawabannya diambil dari dokumen desa sendiri.</p>
+    <ol class="flow">
+      <li><span><b>Warga bertanya pakai suara</b> — boleh campur bahasa Jawa, nggak perlu mengetik.</span></li>
+      <li><span><b>Suara jadi teks</b> — pertanyaannya ditulis ulang supaya bisa dicari.</span></li>
+      <li><span><b>Cari di dokumen desa</b> — jadwal, pengumuman RW, dan perdes dibaca satu per satu.</span></li>
+      <li><span><b>Jawab lengkap dengan sumbernya</b> — kalau tidak ada di dokumen, AI bilang terus terang dan meneruskannya ke kader.</span></li>
+    </ol>
+    <div class="notes">
+      <div class="note"><div class="k">Peran AI</div><p>Mengubah suara jadi teks, lalu menjawab hanya dari dokumen desa, lengkap dengan sumbernya.</p></div>
+      <div class="note real"><div class="k">Kalau dibangun beneran</div><p>Dokumen desa yang rapi dan selalu diperbarui, speech-to-text yang paham campuran Jawa, dan aturan: kalau tidak ada di dokumen, bilang tidak tahu.</p></div>
+    </div>
+    <div class="controls"><button class="btn main" id="play">▶ Coba</button><button class="btn ghost" id="again">↺ Ulang</button></div>
+  </section>
+  <section class="stage">
+    <div class="phone"><div class="screen">
+      <div class="sbar"><i>09.41</i><i>●●● 4G ▮</i></div>
+      <div class="app"><div class="av">RT</div><div><div class="nm">Tanya Pak RT · RW 05</div><div class="st">asisten info desa</div></div></div>
+      <div class="body"></div>
+      <div class="inp"><div class="field ph" data-ph="Tahan tombol mic untuk bicara…">Tahan tombol mic untuk bicara…</div><div class="send mic"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z"/></svg></div></div>
+      <div class="idle"><button aria-label="Mulai demo"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></button><div class="lbl">Ketuk untuk coba</div></div>
+    </div></div>
+  </section>
+</main>
+<nav class="nav"><a href="dokter-tanaman.html">← Sebelumnya</a><a href="posyandu-pintar.html">Berikutnya →</a></nav>
+<script src="kit.js"></script>
+<script>
+const MIC='<svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z"/></svg>';
+const SEND='<svg viewBox="0 0 24 24"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg>';
+const DOC='<svg viewBox="0 0 16 16"><path d="M4 1.5h5.5L13 5v9.5H4z"/><path d="M9.5 1.5V5H13"/></svg>';
+// fixed waveform heights (deterministic)
+const H=[6,10,16,22,14,9,18,24,20,12,8,14,21,26,17,10,7,12,19,23,15,9];
+const waveHTML=cls=>`<div class="wave ${cls||''}">${H.map((h,i)=>`<i style="--h:${h}px;--d:${(i%7)*.11}s"></i>`).join('')}</div>`;
+const field=()=>K.$('.inp .field'), btn=()=>K.$('.inp .send');
+function reset(){
+  K.$('.body').innerHTML='';
+  const f=field();f.classList.add('ph');f.textContent=f.dataset.ph;
+  const b=btn();b.className='send mic';b.innerHTML=MIC;
+}
+K.play(async K=>{
+  const body=K.$('.body');
+  K.sys('Hari ini');
+  K.bot('Sugeng enjing! Saya asisten info RW 05. Mau tanya apa? Boleh langsung pakai suara.',{time:'07.02'});
+  await K.wait(900);
+
+  // 1 · record voice
+  K.step(0);
+  const f=field(),b=btn();
+  b.classList.add('rec');f.classList.remove('ph');
+  f.innerHTML=`<div class="recrow"><span class="rd"></span><span class="t">0:00</span><span class="hint">‹ geser untuk batal</span></div>`;
+  for(let s=1;s<=4;s++){await K.wait(700);f.querySelector('.t').textContent='0:0'+s}
+  await K.wait(300);
+  b.classList.remove('rec');f.classList.add('ph');f.textContent=f.dataset.ph;
+
+  const vn=K.add(body,`<div class="msg me"><div class="vn"><div class="pl"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></div>${waveHTML('live')}<span class="dur">0:04</span></div><div class="tr"><b>TRANSKRIP</b>"Pak, posyandu bulan iki kapan to? Terus nggawa apa wae?"</div><small>09.41</small></div>`);
+  await K.wait(900);
+
+  // 2 · speech to text
+  K.step(1);
+  await K.think('Mendengarkan…',1300);
+  const bars=[...vn.querySelectorAll('.wave i')];
+  vn.querySelector('.wave').classList.remove('live');
+  for(let i=0;i<bars.length;i++){bars[i].classList.add('p');await K.wait(38)}
+  vn.querySelector('.tr').classList.add('on');K.scroll();
+  await K.wait(1400);
+
+  // 3 · search docs
+  K.step(2);
+  const sr=K.add(body,`<div class="search"><div class="hd"><div class="think" style="all:unset;display:flex"><span class="dots" style="display:flex;gap:4px"><span style="width:5px;height:5px;border-radius:50%;background:var(--ai);animation:bob 1s infinite"></span><span style="width:5px;height:5px;border-radius:50%;background:var(--ai);animation:bob 1s .15s infinite"></span><span style="width:5px;height:5px;border-radius:50%;background:var(--ai);animation:bob 1s .3s infinite"></span></span></div><span class="lb">Mencari di 3 dokumen desa…</span></div><div class="docs"></div></div>`);
+  const docs=sr.querySelector('.docs');
+  const D=['Jadwal Posyandu Des 2026.pdf','Pengumuman RW 05','Perdes No. 3/2025'];
+  const els=[];
+  for(const d of D){await K.wait(550);els.push(K.add(docs,`<div class="doc">${DOC}<span>${d}</span><span class="ck">membaca</span></div>`));K.scroll()}
+  await K.wait(900);
+  els[0].classList.add('hit');els[0].querySelector('.ck').textContent='✓ cocok';
+  await K.wait(350);
+  els[1].classList.add('hit');els[1].querySelector('.ck').textContent='✓ cocok';
+  await K.wait(350);
+  els[2].classList.add('miss');els[2].querySelector('.ck').textContent='tidak relevan';
+  sr.querySelector('.hd .lb').textContent='Ketemu di 2 dokumen';
+  sr.querySelector('.hd .think').remove();
+  await K.wait(1000);
+
+  // 4 · answer with sources
+  K.step(3);
+  await K.think('Menyusun jawaban…',1200);
+  const a=K.bot(`<div class="ans"><p>Posyandu Melati bulan ini jatuh hari <b>Kamis, 17 Desember 2026</b>, jam 08.00–11.00 di Balai RW 05.</p>
+    <p>Yang perlu dibawa:</p>
+    <div class="row"><span>•</span><span><b>Buku KIA</b> (yang sampulnya pink)</span></div>
+    <div class="row"><span>•</span><span>Anak umur 6–59 bulan bulan ini dapat <b>vitamin A</b>, jadi sekalian diajak ya.</span></div>
+    <div class="src"></div></div>`);
+  const src=a.querySelector('.src');
+  await K.wait(700);
+  const c1=K.add(src,`<span class="cite">${DOC.replace('<svg','<svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.6"')} Jadwal Posyandu Des 2026, hal. 1</span>`);
+  await K.wait(300);
+  const c2=K.add(src,`<span class="cite">${DOC.replace('<svg','<svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.6"')} Pengumuman RW 05</span>`);
+  K.scroll();
+  await K.wait(500);
+  c1.classList.add('glow');await K.wait(800);c1.classList.remove('glow');c2.classList.add('glow');await K.wait(800);c2.classList.remove('glow');
+  await K.wait(1200);
+
+  // follow-up typed question: honest "not in the docs"
+  b.innerHTML=SEND;b.classList.remove('mic');
+  await K.say('kalau hujan tetap jalan?');
+  b.innerHTML=MIC;b.classList.add('mic');
+  await K.think('Mencari di 3 dokumen desa…',1700);
+  K.bot(`<div class="ans"><p>Di dokumen desa belum ada aturannya kalau hujan. Saya nggak mau menebak, jadi saya teruskan ke Bu Kader Rina ya.</p>
+    <div class="fwd"><span class="av2">BR</span><span>Diteruskan ke <b>Bu Rina</b> · kader posyandu</span></div></div>`);
+  await K.wait(1500);
+},reset);
+</script>
+</body></html>

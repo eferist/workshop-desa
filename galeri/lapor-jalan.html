@@ -1,0 +1,229 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lapor Jalan Rusak · Galeri Demo · DF Labs</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+.body>*{flex-shrink:0}
+/* photo bubble */
+.photo{align-self:flex-end;width:214px;border-radius:18px;border-bottom-right-radius:6px;overflow:hidden;background:var(--ai);padding:4px;animation:pop .45s var(--ease) both;position:relative}
+.photo svg{display:block;width:100%;height:auto;border-radius:14px}
+.photo .flash{position:absolute;inset:0;background:#fff;animation:flash .6s ease-out forwards;pointer-events:none}
+@keyframes flash{from{opacity:.95}to{opacity:0}}
+.photo small{display:block;color:#fff;opacity:.7;font:400 10px Plex;text-align:right;padding:4px 6px 2px}
+/* report card */
+.rep .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.rep .hd b{font:500 15px Sch;letter-spacing:-.01em}
+.rep .row{display:grid;grid-template-columns:78px 1fr;gap:8px;padding:7px 0;border-top:1px solid #EEF0F4;align-items:center}
+.rep .row .l{font:500 9.5px Plex;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.rep .row .v{font:400 13px/1.35 Sch;color:var(--ink);min-height:18px}
+.rep .row .v.wait{background:linear-gradient(90deg,#EEF0F4 0%,#F7F8FA 50%,#EEF0F4 100%);background-size:200% 100%;border-radius:6px;animation:shim 1.1s linear infinite}
+.rep .row .v.in{animation:pop .4s var(--ease) both}
+.rep .row .v .g{font:400 11px Plex;color:var(--dim)}
+@keyframes shim{to{background-position:-200% 0}}
+/* map view */
+.mapv{position:absolute;left:0;right:0;top:110px;bottom:0;z-index:5;background:#F2F2F0;transform:translateY(102%);transition:transform .8s var(--ease);display:flex;flex-direction:column;border-top-left-radius:22px;border-top-right-radius:22px;box-shadow:0 -14px 30px -18px rgba(17,45,105,.4)}
+.mapv.on{transform:none}
+.mapv .mh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 8px}
+.mapv .mh b{font:500 15px Sch}
+.mapv .mh span{font:500 9.5px Plex;letter-spacing:.18em;color:var(--dim);text-transform:uppercase}
+.mapv .grab{width:40px;height:4px;border-radius:4px;background:#D6DAE3;margin:8px auto 0}
+.map{flex:1;min-height:0;position:relative;margin:0 10px;border-radius:16px;overflow:hidden;background:#F6F6F3;border:1px solid #E4E7EE}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.ct{fill:none;stroke:var(--ai);stroke-width:1;opacity:.14}
+.rd{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}
+.pth{fill:none;stroke:var(--ai);stroke-width:2;stroke-dasharray:1.5 6;stroke-linecap:round;opacity:.6}
+.lbm{font:500 7.5px Plex;letter-spacing:.14em;fill:var(--mute);paint-order:stroke;stroke:#F6F6F3;stroke-width:4px;stroke-linejoin:round}
+.bld{fill:#E3E7EF;stroke:#C9CFDB;stroke-width:1}
+.pin{opacity:0;transform-box:fill-box;transform-origin:50% 100%}
+.pin.show{animation:pinin .5s var(--ease) forwards}
+@keyframes pinin{from{opacity:0;transform:translateY(-6px) scale(.6)}to{opacity:1;transform:none}}
+.pin.drop{animation:drop .9s cubic-bezier(.3,1.5,.5,1) forwards}
+@keyframes drop{0%{opacity:0;transform:translateY(-60px) scale(1.1)}55%{opacity:1}100%{opacity:1;transform:none}}
+.rip{fill:none;stroke:var(--bad);stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center}
+.rip.go{animation:rip 1.8s ease-out infinite}
+.rip.go.r2{animation-delay:.6s}
+@keyframes rip{0%{opacity:.7;transform:scale(.4)}100%{opacity:0;transform:scale(2.6)}}
+.callout{opacity:0;transition:opacity .5s var(--ease),transform .5s var(--ease);transform:translateY(4px)}
+.callout.on{opacity:1;transform:none}
+.legend{display:flex;gap:12px;justify-content:center;padding:8px 0 4px;font:500 9px Plex;letter-spacing:.12em;color:var(--mute);text-transform:uppercase}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+/* status sheet */
+.sheet{flex:none;margin:8px 10px 18px;background:#fff;border:1px solid #E1E5EC;border-radius:16px;padding:12px 14px;opacity:0;transform:translateY(16px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.sheet.on{opacity:1;transform:none}
+.sheet .k{font-size:9.5px;letter-spacing:.22em}
+.tl{list-style:none;margin:8px 0 0;padding:0;position:relative}
+.tl li{position:relative;display:grid;grid-template-columns:22px 1fr;gap:8px;padding:5px 0;font:400 12.5px/1.35 Sch;color:var(--dim);transition:color .4s}
+.tl li .dt{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--faint);background:#fff;display:grid;place-items:center;margin-top:1px;transition:all .4s var(--ease);position:relative;z-index:1}
+.tl li .dt svg{width:9px;height:9px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .3s}
+.tl li:not(:last-child):after{content:"";position:absolute;left:7.5px;top:22px;bottom:-6px;width:1.5px;background:var(--faint)}
+.tl li.on{color:var(--ink)}
+.tl li.on .dt{background:var(--ok);border-color:var(--ok);transform:scale(1.08)}
+.tl li.on .dt svg{opacity:1}
+.tl li .t{display:block;font:400 10px Plex;color:var(--dim);letter-spacing:.04em;margin-top:1px}
+</style></head><body>
+<div class="tex"></div>
+<header class="hdr"><a href="./">← Galeri Demo</a><img src="../harness/assets/df-logo.png" alt="DF Labs"><span>Demo <b>05</b> / 05</span></header>
+<main class="demo">
+  <section class="info">
+    <span class="tag">Simulasi · alur tetap</span>
+    <div class="k" style="margin-top:22px">05 · INFRASTRUKTUR</div>
+    <h1>Lapor Jalan <em>Rusak</em></h1>
+    <p class="lede">Selama ini laporan jalan rusak cuma lewat obrolan di warung atau grup WA. Tercecer, dan nggak ada yang mencatat, jadi lubangnya tetap di situ sampai ada yang jatuh lagi.</p>
+    <ol class="flow">
+      <li><span><b>Foto dan cerita</b>: Mas Joko memotret lubang, lalu menulis seadanya.</span></li>
+      <li><span><b>AI merapikan</b>: foto dan cerita jadi laporan berkategori.</span></li>
+      <li><span><b>Masuk peta desa</b>: titiknya langsung muncul di samping laporan lain.</span></li>
+      <li><span><b>Status bisa dipantau</b>: warga tahu laporannya sudah sampai mana.</span></li>
+    </ol>
+    <div class="notes">
+      <div class="note"><div class="k">Peran AI</div><p>Mengubah foto dan cerita warga jadi laporan rapi yang sudah berkategori.</p></div>
+      <div class="note real"><div class="k">Kalau dibangun beneran</div><p>Peta desa, GPS dari HP warga, dan perangkat desa yang benar-benar memperbarui status. Tanpa itu, laporan cuma jadi tumpukan.</p></div>
+    </div>
+    <div class="controls"><button class="btn main" id="play">▶ Coba</button><button class="btn ghost" id="again">↺ Ulang</button></div>
+  </section>
+  <section class="stage">
+    <div class="phone"><div class="screen">
+      <div class="sbar"><i>09.41</i><i>●●● 4G ▮</i></div>
+      <div class="app"><div class="av">LD</div><div><div class="nm">Lapor Desa</div><div class="st">Desa Sukamaju · laporan warga</div></div></div>
+      <div class="body"></div>
+      <div class="inp"><div class="field ph" data-ph="Ceritakan kerusakannya…">Ceritakan kerusakannya…</div><div class="send"><svg viewBox="0 0 24 24"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></div></div>
+      <div class="mapv" id="mapv">
+        <div class="grab"></div>
+        <div class="mh"><b>Peta Laporan Desa</b><span>3 aktif · 2 selesai</span></div>
+        <div class="map"><svg id="map" viewBox="0 0 320 300" preserveAspectRatio="xMidYMid slice"></svg></div>
+        <div class="legend"><span><i style="background:var(--bad)"></i>Baru</span><span><i style="background:var(--warn)"></i>Diproses</span><span><i style="background:var(--ok)"></i>Selesai</span></div>
+        <div class="sheet" id="sheet">
+          <div class="k">Status laporan #LD-0127</div>
+          <ul class="tl">
+            <li><span class="dt"><svg viewBox="0 0 10 10"><path d="M2 5.2l2 2 4-4.4"/></svg></span><span>Diterima<span class="t">09.42 · otomatis</span></span></li>
+            <li><span class="dt"><svg viewBox="0 0 10 10"><path d="M2 5.2l2 2 4-4.4"/></svg></span><span>Diteruskan ke Kaur Pembangunan<span class="t">09.43 · Pak Wahyu</span></span></li>
+            <li><span class="dt"><svg viewBox="0 0 10 10"><path d="M2 5.2l2 2 4-4.4"/></svg></span><span>Dijadwalkan perbaikan Sabtu<span class="t">gotong royong RT 03 · 07.00</span></span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="idle"><button aria-label="Mulai demo"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></button><div class="lbl">Ketuk untuk coba</div></div>
+    </div></div>
+  </section>
+</main>
+<nav class="nav"><a href="posyandu-pintar.html">← Sebelumnya</a><a href="./">Kembali ke Galeri →</a></nav>
+<script src="kit.js"></script>
+<script>
+// ---------- pothole photo (illustration) ----------
+const PHOTO=`<svg viewBox="0 0 240 170" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9D6E6"/><stop offset="1" stop-color="#E7ECF1"/></linearGradient>
+ <linearGradient id="asp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7C8496"/><stop offset="1" stop-color="#596173"/></linearGradient>
+ <radialGradient id="wat" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#B9C8DA"/><stop offset=".55" stop-color="#6F7F98"/><stop offset="1" stop-color="#3E4759"/></radialGradient>
+ <filter id="gr"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .22 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+</defs>
+<rect width="240" height="170" fill="url(#sky)"/>
+<path d="M0 52 Q40 40 80 48 T160 44 T240 50 V70 H0Z" fill="#8FA88A"/>
+<path d="M0 60 Q60 52 120 58 T240 56 V74 H0Z" fill="#6F8C6B"/>
+<rect x="176" y="22" width="34" height="34" fill="#E9E4D8"/><path d="M170 24 L193 8 L216 24Z" fill="#8C5E4A"/><rect x="186" y="36" width="10" height="20" fill="#7A8699"/>
+<rect x="206" y="14" width="3" height="10" fill="#8C5E4A"/><circle cx="207.5" cy="10" r="4" fill="#C9A44A"/>
+<path d="M95 66 L145 66 L240 170 L0 170Z" fill="url(#asp)"/>
+<path d="M0 74 L95 66 L0 170Z" fill="#7F9A79"/><path d="M240 76 L145 66 L240 170Z" fill="#7F9A79"/>
+<path d="M95 66 L145 66 L240 170 L0 170Z" fill="#000" filter="url(#gr)" opacity=".9"/>
+<path d="M119 72 L121 72 L124 100 L116 100Z" fill="#E9E6DA" opacity=".7"/>
+<ellipse cx="118" cy="128" rx="58" ry="22" fill="#3D4453"/>
+<ellipse cx="118" cy="127" rx="52" ry="18" fill="url(#wat)"/>
+<path d="M84 124 Q104 118 128 122" stroke="#DCE5EF" stroke-width="2" fill="none" opacity=".7" stroke-linecap="round"/>
+<path d="M100 132 Q118 128 140 131" stroke="#DCE5EF" stroke-width="1.2" fill="none" opacity=".45" stroke-linecap="round"/>
+<g stroke="#3B4150" stroke-width="1.4" fill="none" stroke-linecap="round">
+ <path d="M60 120 L48 112 L40 116 L28 108"/><path d="M48 112 L46 100"/><path d="M174 124 L188 116 L196 122 L212 114"/><path d="M188 116 L192 104"/><path d="M120 148 L114 160 L120 170"/><path d="M150 144 L162 156"/>
+</g>
+<g fill="#4A5162"><circle cx="70" cy="138" r="3"/><circle cx="168" cy="140" r="2.4"/><circle cx="78" cy="112" r="2"/><circle cx="160" cy="110" r="2.6"/></g>
+</svg>`;
+
+// ---------- village map ----------
+function buildMap(){
+  const s=document.getElementById('map');
+  const blob=(cx,cy,r,ph)=>{let d='';for(let i=0;i<=48;i++){const a=i/48*Math.PI*2;const rr=r*(1+.14*Math.sin(3*a+ph)+.08*Math.sin(5*a+ph*1.6));d+=(i?'L':'M')+(cx+Math.cos(a)*rr*1.3).toFixed(1)+' '+(cy+Math.sin(a)*rr).toFixed(1)}return d+'Z'};
+  let c='';[[250,60,22],[60,250,18]].forEach(([x,y,r],j)=>{for(let i=0;i<6;i++)c+=`<path class="ct" d="${blob(x,y,r+i*18,j*2+i*.3)}"/>`});
+  s.innerHTML=`
+  <rect width="320" height="300" fill="#F6F6F3"/>
+  <g opacity=".55"><path d="M0 210 Q40 196 70 230 T120 300 H0Z" fill="#E4ECDF"/><path d="M220 0 H320 V120 Q280 110 262 70 T220 0Z" fill="#E4ECDF"/></g>
+  <g stroke="#CFDCC9" stroke-width=".8">${Array.from({length:9},(_,i)=>`<line x1="${232+i*11}" y1="0" x2="${262+i*11}" y2="110"/>`).join('')}${Array.from({length:8},(_,i)=>`<line x1="0" y1="${218+i*11}" x2="${70+i*6}" y2="${248+i*9}"/>`).join('')}</g>
+  ${c}
+  <path d="M-10 150 Q80 120 150 150 T330 140" fill="none" stroke="#C7D6E8" stroke-width="9" stroke-linecap="round"/>
+  <path d="M-10 150 Q80 120 150 150 T330 140" fill="none" stroke="#E3ECF5" stroke-width="5" stroke-linecap="round"/>
+  <path class="rd" stroke-width="7" d="M150 -10 C140 60 175 100 160 160 S130 250 150 310"/>
+  <path class="rd" stroke-width="5" d="M-10 95 C60 90 110 110 155 90 S260 70 330 85"/>
+  <path class="rd" stroke-width="3.5" d="M158 170 C200 180 240 200 330 205"/>
+  <path class="rd" stroke-width="3.5" d="M30 -10 C40 40 20 70 40 92"/>
+  <path class="pth" d="M155 90 C190 120 210 130 250 128"/>
+  <path class="pth" d="M40 92 C60 140 90 160 145 205"/>
+  <path class="pth" d="M200 205 C205 240 230 270 250 310"/>
+  <g class="bld"><rect x="110" y="64" width="22" height="16" rx="2"/><rect x="172" y="112" width="18" height="18" rx="2"/><rect x="88" y="178" width="26" height="18" rx="2"/><rect x="186" y="58" width="16" height="12" rx="2"/><rect x="196" y="222" width="20" height="14" rx="2"/></g>
+  <g><rect x="172" y="112" width="18" height="18" rx="2" fill="#DCE2F0" stroke="var(--ai)" stroke-width="1"/><path d="M181 106 q-6 6 0 7 q6 -1 0 -7z" fill="var(--ai)"/></g>
+  <text class="lbm" x="194" y="134">MASJID AL-IKHLAS</text>
+  <text class="lbm" x="88" y="61">BALAI DESA</text>
+  <text class="lbm" x="80" y="208">SD N 1</text>
+  <text class="lbm" x="255" y="28">SAWAH</text>
+  <text class="lbm" x="44" y="128">KALI</text>
+  <text class="lbm" x="200" y="218">RT 03</text>
+  <g id="pins"></g>`;
+  const pin=(x,y,col,id,cls)=>`<g transform="translate(${x} ${y})"><g id="${id}" class="pin ${cls||''}"><ellipse cx="0" cy="0" rx="5" ry="1.8" fill="#000" opacity=".15"/><path d="M0 0 C-2 -6 -9 -10 -9 -17 A9 9 0 1 1 9 -17 C9 -10 2 -6 0 0Z" fill="${col}" stroke="#fff" stroke-width="1.6"/><circle cx="0" cy="-17" r="3.3" fill="#fff"/></g></g>`;
+  const P=document.getElementById('pins');
+  P.innerHTML=
+    pin(64,96,'var(--ok)','p1')+pin(232,82,'var(--warn)','p2')+pin(120,186,'var(--warn)','p3')+pin(262,206,'var(--ok)','p4')+
+    `<circle class="rip" id="r1" cx="166" cy="146" r="10"/><circle class="rip r2" id="r2" cx="166" cy="146" r="10"/>`+
+    pin(166,146,'var(--bad)','pn')+
+    `<g class="callout" id="co"><rect x="96" y="108" width="62" height="20" rx="6" fill="var(--ink)"/><path d="M150 128 l6 5 l1 -5z" fill="var(--ink)"/><text x="102" y="117" font-family="Plex" font-size="6" letter-spacing=".8" fill="#9FB0D6">BARU · 09.42</text><text x="102" y="124.5" font-family="Sch" font-size="7.2" font-weight="500" fill="#fff">Jalan berlubang</text></g>`;
+}
+
+function reset(){
+  K.$('.body').innerHTML='';
+  K.$('#mapv').classList.remove('on');K.$('#sheet').classList.remove('on');
+  document.querySelectorAll('.tl li').forEach(l=>l.classList.remove('on'));
+  buildMap();
+}
+
+K.play(async K=>{
+  const body=K.$('.body');
+  K.step(0);
+  await K.wait(500);
+  K.sys('Kamis, 09.41');
+  await K.wait(500);
+  K.add(body,`<div class="photo">${PHOTO}<div class="flash"></div><small>IMG_0412.jpg · ${K.clock()}</small></div>`);
+  await K.wait(1100);
+  await K.say('jalan depan masjid al ikhlas bolong gede, kemarin ada motor jatuh',{speed:30});
+  await K.wait(500);
+
+  K.step(1);
+  await K.think('Membaca foto…',1500);
+  await K.think('Menentukan kategori…',1300);
+  const rows=[
+    ['Kategori','<span class="pill bad">Jalan rusak</span> <span class="g">· berlubang</span>'],
+    ['Bahaya','<b style="color:var(--bad);font-weight:500">Tinggi</b> <span class="g">· ada kecelakaan</span>'],
+    ['Lokasi','Dusun Krajan RT 03, dekat Masjid Al-Ikhlas <span class="g">· GPS</span>'],
+    ['Ukuran','± 1 m, tergenang air <span class="g">· perkiraan dari foto</span>'],
+    ['Pelapor','Mas Joko · 0812-xxxx-417'],
+  ];
+  const card=K.card(`<div class="rep"><div class="hd"><b>Laporan dirapikan</b><span class="pill ai">AI</span></div>${rows.map(r=>`<div class="row"><div class="l">${r[0]}</div><div class="v wait"></div></div>`).join('')}</div>`);
+  const vs=card.querySelectorAll('.v');
+  for(let i=0;i<rows.length;i++){await K.wait(i?520:700);vs[i].classList.remove('wait');vs[i].classList.add('in');vs[i].innerHTML=rows[i][1];K.scroll(body)}
+  await K.wait(900);
+  K.bot('Laporan sudah masuk ke peta desa ya, Mas. Terima kasih sudah lapor 🙏');
+  await K.wait(1600);
+
+  K.step(2);
+  K.$('#mapv').classList.add('on');
+  await K.wait(800);
+  for(const id of ['p1','p2','p3','p4']){document.getElementById(id).classList.add('show');await K.wait(180)}
+  await K.wait(600);
+  document.getElementById('pn').classList.add('drop');
+  await K.wait(700);
+  document.getElementById('r1').classList.add('go');document.getElementById('r2').classList.add('go');
+  await K.wait(500);
+  document.getElementById('co').classList.add('on');
+  await K.wait(2600);
+
+  K.step(3);
+  K.$('#sheet').classList.add('on');
+  await K.wait(700);
+  const li=document.querySelectorAll('.tl li');
+  for(let i=0;i<li.length;i++){li[i].classList.add('on');await K.wait(i<2?1300:900)}
+  await K.wait(1500);
+},reset);
+</script>
+</body></html>

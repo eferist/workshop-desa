@@ -1,0 +1,98 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Galeri Demo · Gotong Royong Desa Berdaya · DF Labs</title>
+<meta name="description" content="Lima contoh purwarupa AI untuk masalah desa · simulasi">
+<link rel="stylesheet" href="shared.css">
+<style>
+.wrap{position:relative;z-index:2;max-width:1280px;margin:0 auto;padding:clamp(28px,6vh,72px) clamp(20px,4vw,64px) 56px}
+.top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:end}
+.top h1{margin:14px 0 0;font:500 clamp(40px,5.6vw,92px)/.96 Sch;letter-spacing:-.05em}
+.top h1 em{letter-spacing:-.02em}
+.top .lede{margin:0;font:400 clamp(16px,1.4vw,20px)/1.55 Sch;color:var(--mute);max-width:520px}
+.top .lede b{font-weight:500;color:var(--ink)}
+.top .tag{margin-top:18px}
+.grid{list-style:none;margin:clamp(36px,6vh,64px) 0 0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
+.grid li{grid-column:span 2;opacity:0;animation:pop .8s var(--ease) forwards}
+.grid li:nth-child(1),.grid li:nth-child(2){grid-column:span 3}
+.grid li:nth-child(1){animation-delay:.15s}.grid li:nth-child(2){animation-delay:.25s}.grid li:nth-child(3){animation-delay:.35s}.grid li:nth-child(4){animation-delay:.45s}.grid li:nth-child(5){animation-delay:.55s}
+.c{position:relative;display:flex;flex-direction:column;height:100%;min-height:300px;padding:22px 22px 20px;border-radius:22px;background:rgba(250,250,248,.82);border:1px solid var(--faint);color:var(--ink);text-decoration:none;overflow:hidden;transition:transform .45s var(--ease),box-shadow .45s var(--ease),border-color .3s}
+.c:hover,.c:focus-visible{transform:translateY(-4px);border-color:var(--ai);box-shadow:0 30px 60px -34px rgba(17,45,105,.5);outline:none}
+.c .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.c .k{font-size:11px;letter-spacing:.24em}
+.c .in{font:500 10px Plex;letter-spacing:.2em;color:var(--mute);border:1px solid var(--faint);border-radius:999px;padding:4px 10px;text-transform:uppercase;white-space:nowrap}
+.c .art{flex:1;display:grid;place-items:center;min-height:120px;margin:10px 0}
+.c .art svg{width:100%;max-width:260px;height:120px;overflow:visible}
+.c h2{margin:0;font:500 clamp(26px,2.4vw,34px)/1.02 Sch;letter-spacing:-.035em}
+.c p{margin:8px 0 0;font:400 15px/1.5 Sch;color:var(--mute)}
+.c .go{margin-top:16px;display:flex;justify-content:space-between;align-items:center;padding-top:14px;border-top:1px solid var(--faint);font:500 11px Plex;letter-spacing:.22em;color:var(--ai);text-transform:uppercase}
+.c .go span:last-child{transition:transform .4s var(--ease)}
+.c:hover .go span:last-child{transform:translateX(6px)}
+/* line art */
+.art .l{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.art .a{fill:none;stroke:var(--ai);stroke-width:2;stroke-dasharray:3 6;stroke-linecap:round}
+.art .f{fill:var(--ai)}
+.art .s{fill:#fff;stroke:var(--ink);stroke-width:2}
+.art .ct{fill:none;stroke:var(--ai);stroke-width:1.2;opacity:.25}
+.c:hover .art .a{animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-18}}
+.end{margin-top:clamp(40px,7vh,80px);display:grid;grid-template-columns:auto 1fr;gap:clamp(20px,4vw,56px);align-items:start;padding-top:28px;border-top:1px solid var(--faint)}
+.end h3{margin:0;font:500 clamp(28px,3vw,44px)/1.05 Sch;letter-spacing:-.04em;max-width:420px}
+.end p{margin:0;font:400 16px/1.6 Sch;color:var(--mute);max-width:620px}
+.end p b{color:var(--ink);font-weight:500}
+.foot{display:flex;justify-content:space-between;margin-top:48px;font:400 11px Plex;letter-spacing:.22em;color:var(--dim);text-transform:uppercase}
+@media (max-width:980px){.top{grid-template-columns:1fr}.grid li,.grid li:nth-child(1),.grid li:nth-child(2){grid-column:span 3}.end{grid-template-columns:1fr}}
+@media (max-width:640px){.grid{grid-template-columns:1fr}.grid li,.grid li:nth-child(1),.grid li:nth-child(2){grid-column:auto}.c{min-height:0}}
+</style></head><body>
+<div class="tex"></div>
+<header class="hdr"><a href="../">← Peta materi</a><img src="../harness/assets/df-logo.png" alt="DF Labs"><span>Workshop · <b>8 Des 2026</b></span></header>
+<main class="wrap">
+  <section class="top">
+    <div>
+      <div class="k">03 · GALERI DEMO</div>
+      <h1><span style="white-space:nowrap">Lima masalah desa,</span><br><em>lima purwarupa</em></h1>
+    </div>
+    <div>
+      <p class="lede">Ini contoh, bukan contekan. Tiap demo mulai dari masalah yang ada di hampir semua desa, terus menunjukkan <b>di mana AI benar-benar membantu</b> dan apa yang masih harus dikerjakan manusia.</p>
+      <span class="tag">Semua simulasi · alurnya tetap</span>
+    </div>
+  </section>
+
+  <ul class="grid">
+    <li><a class="c" href="surat-kilat.html">
+      <div class="row"><span class="k">01 · Layanan desa</span><span class="in">Chat</span></div>
+      <div class="art"><svg viewBox="0 0 260 120"><rect class="s" x="22" y="26" width="92" height="34" rx="14"/><path class="l" d="M36 40h60M36 48h40"/><path class="a" d="M118 52 C150 52 150 30 168 30"/><rect class="s" x="170" y="8" width="70" height="96" rx="6"/><path class="l" d="M182 24h46M182 34h30M182 50h46M182 58h46M182 66h36"/><circle class="f" cx="220" cy="88" r="7"/></svg></div>
+      <h2>Surat Kilat</h2>
+      <p>Warga ngetik seenaknya, yang keluar surat keterangan siap ditandatangani.</p>
+      <div class="go"><span>Lihat demo</span><span>→</span></div></a></li>
+    <li><a class="c" href="dokter-tanaman.html">
+      <div class="row"><span class="k">02 · Pertanian</span><span class="in">Foto</span></div>
+      <div class="art"><svg viewBox="0 0 260 120"><path class="l" d="M60 104 C40 70 60 30 120 14 C150 50 130 96 60 104Z"/><path class="l" d="M60 104 C80 76 100 50 120 14"/><circle class="f" cx="86" cy="64" r="5"/><circle class="f" cx="106" cy="48" r="4"/><circle class="f" cx="80" cy="84" r="3.5"/><rect class="a" x="72" y="38" width="46" height="56" rx="4"/><path class="a" d="M128 64 H170"/><rect class="s" x="172" y="40" width="72" height="48" rx="10"/><path class="l" d="M184 54h40M184 64h28"/><rect class="f" x="184" y="74" width="40" height="5" rx="2.5"/></svg></div>
+      <h2>Dokter Tanaman</h2>
+      <p>Foto daun cabai yang bercak, keluar dugaan penyakit dan langkah penanganannya.</p>
+      <div class="go"><span>Lihat demo</span><span>→</span></div></a></li>
+    <li><a class="c" href="tanya-pak-rt.html">
+      <div class="row"><span class="k">03 · Informasi</span><span class="in">Suara</span></div>
+      <div class="art"><svg viewBox="0 0 260 120"><path class="l" d="M20 60h8M36 48v24M46 36v48M56 52v16M66 30v60M76 44v32M86 54v12M96 40v40M106 56v8"/><path class="a" d="M116 60 H150"/><rect class="s" x="152" y="22" width="44" height="56" rx="4"/><rect class="s" x="166" y="32" width="44" height="56" rx="4"/><rect class="s" x="180" y="42" width="44" height="56" rx="4"/><path class="l" d="M190 58h26M190 66h20M190 74h26"/><circle class="f" cx="224" cy="98" r="7"/></svg></div>
+      <h2>Tanya Pak RT</h2>
+      <p>Tanya pakai suara, dijawab dari dokumen desa lengkap dengan sumbernya.</p>
+      <div class="go"><span>Lihat demo</span><span>→</span></div></a></li>
+    <li><a class="c" href="posyandu-pintar.html">
+      <div class="row"><span class="k">04 · Kesehatan</span><span class="in">Data</span></div>
+      <div class="art"><svg viewBox="0 0 260 120"><path class="ct" d="M20 100 C90 80 160 50 240 20"/><path class="ct" d="M20 108 C90 92 160 66 240 40"/><path class="ct" d="M20 114 C90 102 160 82 240 60"/><path class="l" d="M40 100 L70 90 L100 80 L130 72 L160 70 L190 69"/><circle class="s" cx="70" cy="90" r="4"/><circle class="s" cx="100" cy="80" r="4"/><circle class="s" cx="130" cy="72" r="4"/><circle class="s" cx="160" cy="70" r="4"/><circle cx="190" cy="69" r="7" fill="#B4413B"/><path class="a" d="M190 69 L232 70"/></svg></div>
+      <h2>Posyandu Pintar</h2>
+      <p>Timbang, catat, dan grafik langsung memberi tanda kalau tumbuh kembang anak melambat.</p>
+      <div class="go"><span>Lihat demo</span><span>→</span></div></a></li>
+    <li><a class="c" href="lapor-jalan.html">
+      <div class="row"><span class="k">05 · Infrastruktur</span><span class="in">Peta</span></div>
+      <div class="art"><svg viewBox="0 0 260 120"><path class="ct" d="M40 60 C40 20 120 10 150 40 C180 70 120 110 80 100 C55 94 40 80 40 60Z"/><path class="ct" d="M70 60 C70 40 115 36 128 52 C140 68 110 84 92 80 C80 77 70 70 70 60Z"/><path class="l" d="M10 96 C80 80 140 70 250 30"/><path class="a" d="M60 20 C100 50 150 60 210 110"/><circle cx="96" cy="52" r="6" fill="#B7791F"/><circle cx="200" cy="46" r="6" fill="#2E7D5B"/><path d="M150 78 a12 12 0 1 1 0.01 0Z M150 66 L150 94" fill="#B4413B" stroke="#B4413B" stroke-width="2"/><circle cx="150" cy="66" r="4.5" fill="#fff"/></svg></div>
+      <h2>Lapor Jalan Rusak</h2>
+      <p>Foto lubang jalan jadi laporan rapi, muncul di peta desa, statusnya bisa dipantau.</p>
+      <div class="go"><span>Lihat demo</span><span>→</span></div></a></li>
+  </ul>
+
+  <section class="end">
+    <h3>Masalah desamu <em>yang mana?</em></h3>
+    <p>Lima demo ini sengaja dibuat dengan alur tetap, jadi AI-nya pura-pura. Waktu kamu membangun beneran, mulailah dari kotak <b>“Kalau dibangun beneran”</b> di tiap demo: di situ kelihatan data apa yang dibutuhkan dan siapa di desa yang harus ikut menjalankan. Dan tidak semua masalah butuh AI. Kadang tabel yang rapi sudah cukup.</p>
+  </section>
+  <div class="foot"><span>DF Labs · dflabs.id</span><span>Gotong Royong Desa Berdaya</span></div>
+</main>
+</body></html>
